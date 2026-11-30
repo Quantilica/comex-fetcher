@@ -2,7 +2,7 @@
 
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square) ![Python](https://img.shields.io/badge/python-3.12+-blue.svg?style=flat-square)
 
-Coletor de dados de comércio exterior brasileiro. Funções para download de dados publicados pelo [Ministério do Desenvolvimento, Indústria, Comércio e Serviços (MDIC)][1]. Suporta exportações, importações, dados municipais, série histórica NBM e tabelas auxiliares de códigos (NCM, países, UF, via, etc.).
+Coletor de dados de comércio exterior brasileiro publicados pelo [Ministério do Desenvolvimento, Indústria, Comércio e Serviços (MDIC)][1] e pelo Portal Único Siscomex. Suporta exportações, importações, dados municipais, série histórica NBM, tabelas auxiliares de códigos, tabelas REPETRO, totais para validação e NCM vigente, além de conversão para Hive Parquet lake.
 
 > **Documentação Completa:** Consulte [https://docs.quantilica.com](https://docs.quantilica.com) para obter a documentação completa, guias de uso e referência da API.
 
@@ -11,95 +11,125 @@ Coletor de dados de comércio exterior brasileiro. Funções para download de da
 ## Instalação
 
 ```bash
-pip install git+https://github.com/Quantilica/comex-fetcher.git
+# Via CLI unificada (recomendado)
+quantilica install comex
+
+# Com suporte à conversão para o lake (extra analysis)
+quantilica install comex --extra analysis
+
+# Como dependência em um projeto uv
+uv add comex-fetcher --index https://index.quantilica.com/simple/
+uv add 'comex-fetcher[analysis]' --index https://index.quantilica.com/simple/
 ```
+
+**Requisitos:** Python 3.12+
 
 ## Uso Rápido
 
-```python
-import comex_fetcher
-from pathlib import Path
+```bash
+# Listar grupos e datasets disponíveis no catálogo
+quantilica comex list
 
-data_dir = Path("./dados")
+# Baixar exportações, importações e tabelas auxiliares
+quantilica comex sync trade-exp trade-imp auxiliary -o ./dados
 
-# Exportações + importações de 2023
-comex_fetcher.get_year(data_dir, year=2023)
-
-# Apenas exportações
-comex_fetcher.get_year(data_dir, year=2023, exp=True)
-
-# Tabela de códigos NCM
-comex_fetcher.get_table(data_dir, table="ncm")
+# Converter arquivos brutos para o lake Hive (requer extra analysis)
+quantilica comex convert -i ./dados --lake ./lake
 ```
 
 ## CLI
 
+A CLI é exposta como subcomando `quantilica comex` (e também pelo binário `comex-fetcher`, que requer `quantilica-cli` no ambiente).
+
 ```text
-comex-fetcher <comando> [argumentos]
+quantilica comex <comando> [opções]
 
 Comandos:
-  sync [ANOS...] [-exp] [-imp] [-mun] [--no-tables] [--tables-only] [--dry-run] [-o CAMINHO]
-        Sincronizar transações comerciais e tabelas auxiliares. Sem ANOS,
-        baixa todos os anos desde 1989; aceita anos (2023) e intervalos
-        (2018:2023). -exp/-imp restringem a direção; padrão baixa ambas.
-        -mun adiciona dados no nível municipal (1997+). --no-tables pula as
-        tabelas; --tables-only baixa apenas as tabelas; --dry-run lista sem
-        baixar.
-  list  Listar as tabelas de códigos auxiliares disponíveis.
+  sync [GROUPS...]      Sincroniza os grupos informados (padrão: todos).
+  check [GROUPS...]     Verifica disponibilidade e frescor dos datasets sem baixar.
+  list                  Lista todos os grupos e datasets do catálogo.
+  convert               Converte arquivos brutos para o lake Hive em Parquet (requer extra analysis).
+  pipeline [GROUPS...]  Executa sync seguido de convert (requer extra analysis).
 ```
 
+**Grupos disponíveis:** `trade-exp`, `trade-imp`, `trade-exp-mun`, `trade-imp-mun`, `trade-exp-nbm`, `trade-imp-nbm`, `auxiliary`, `repetro`, `validation`, `other`.
+**Aliases:** `trade` (todos os grupos `trade-*`) e `tables` (`auxiliary`, `repetro`, `validation`, `other`).
+
+**Principais opções:**
+- `sync`: `-o`/`--output PATH` (padrão `/data/comex`), `--workers INT` (padrão `4`, variável `QUANTILICA_SYNC_WORKERS`), `--dry-run`, `--from-plan PATH`, `--force`, `--verbose`, `--summary-json PATH`.
+- `check`: `-o`/`--output PATH` (padrão `/data/comex`), `--workers INT` (padrão `4`), `--json`, `--out PATH`, `--verbose`.
+- `convert`: `-i`/`--input PATH` (padrão `/data/comex`), `--lake`/`-o`/`--output PATH` (padrão `QUANTILICA_LAKE_DIR` ou `~/.local/share/quantilica/lake`), `--dataset TEXT`, `--force`, `--verbose`.
+- `pipeline`: `-o`/`--output PATH` (padrão `/data/comex`), `--lake`/`--parquet-dir PATH` (padrão `QUANTILICA_LAKE_DIR`), `--workers INT` (padrão `4`), `--dry-run`, `--verbose`, `--summary-json PATH`.
+
 ```bash
-# Exportações + importações de 2023 (+ tabelas auxiliares)
-comex-fetcher sync 2023 -o ./dados
+# Exportações e importações NCM (1997+) e tabelas auxiliares
+quantilica comex sync trade-exp trade-imp auxiliary -o ./dados
 
-# Apenas importações, 2018–2023, com dados municipais
-comex-fetcher sync 2018:2023 -imp -mun -o ./dados
+# Importações no nível municipal
+quantilica comex sync trade-imp-mun -o ./dados
 
-# Apenas as tabelas auxiliares de códigos
-comex-fetcher sync --tables-only -o ./dados
+# Apenas tabelas (auxiliary, repeto, validation, other)
+quantilica comex sync tables -o ./dados
 
-# Tudo: todos os anos + todas as tabelas
-comex-fetcher sync -o ./dados
+# Verificar atualizações remotas e gerar plano em JSON
+quantilica comex check --out plano.json -o ./dados
+quantilica comex sync --from-plan plano.json -o ./dados
 
-# Listar tabelas auxiliares disponíveis
-comex-fetcher list
+# Baixar tudo (todos os grupos)
+quantilica comex sync -o ./dados
+
+# Converter brutos para o lake Hive
+quantilica comex convert -i ./dados --lake ./lake
+
+# Listar grupos e datasets
+quantilica comex list
 ```
 
 ## API Python
 
+O pacote expõe módulos públicos para catálogo, URLs, caminhos de armazenamento e conversão para o lake:
+
+```python
+import datetime as dt
+from pathlib import Path
+
+from comex_fetcher.catalog import GROUP_ALIASES, GROUPS, list_datasets
+from comex_fetcher.storage import DataRepository
+from comex_fetcher.urls import get_url, table, trade
+
+# Listar entradas do catálogo (todas ou de um grupo/alias específico)
+entries = list_datasets("trade-exp")
+
+# Gerar URLs oficiais
+url_exp = get_url("exp", year=2023)
+url_imp_mun = trade("imp", 2023, mun=True)
+url_ncm = table("ncm")
+
+# Resolver caminhos locais no padrão de armazenamento
+repo = DataRepository(Path("./dados"))
+raw_path = repo.path_for_entry(entries[0], last_modified=dt.date(2024, 3, 15))
+```
+
+Para conversão de arquivos brutos ao lake Hive (requer `comex-fetcher[analysis]`):
+
 ```python
 from pathlib import Path
-import comex_fetcher
+from comex_fetcher.lake import converter
 
-data_dir = Path("./dados")
-
-# Transações por ano — NCM (1997+)
-comex_fetcher.get_year(data_dir, year=2023)
-comex_fetcher.get_year(data_dir, year=2023, imp=True, mun=True)
-
-# Série histórica NBM (1989–1996)
-comex_fetcher.get_year_nbm(data_dir, year=1995)
-
-# Arquivos completos (todos os anos consolidados)
-comex_fetcher.get_complete(data_dir)
-
-# Tabela de código auxiliar
-comex_fetcher.get_table(data_dir, table="pais")
-
-# Tudo de uma vez
-comex_fetcher.download_all(data_dir)
+result = converter.convert(Path("./dados"), Path("./lake"), datasets=["exp"])
+print(result.converted, result.skipped, result.errors)
 ```
 
 ## Datasets Disponíveis
 
-| Grupo | Datasets |
-| :--- | :--- |
-| Transações (NCM, 1997+) | `exp`, `imp`, `exp-mun`, `imp-mun` |
-| Histórico (NBM, 1989–96) | `exp-nbm`, `imp-nbm` |
-| Completos (arquivo único) | `exp-completa`, `imp-completa`, `exp-mun-completa`, `imp-mun-completa` |
-| Validação | `exp-validacao`, `imp-validacao`, `exp-mun-validacao`, `imp-mun-validacao` |
-| REPETRO | `exp-repetro`, `imp-repetro` |
-| Tabelas auxiliares | `ncm`, `sh`, `cuci`, `cgce`, `isic`, `siit`, `fat-agreg`, `unidade`, `ppi`, `ppe`, `grupo`, `pais`, `pais-bloco`, `uf`, `uf-mun`, `via`, `urf`, `isic-cuci`, `nbm`, `ncm-nbm` |
+| Grupo (CLI) | Descrição | Datasets / Entradas |
+| :--- | :--- | :--- |
+| `trade-exp`, `trade-imp`, `trade-exp-mun`, `trade-imp-mun` | Transações (NCM, 1997+) | `exp`, `imp`, `exp-mun`, `imp-mun` |
+| `trade-exp-nbm`, `trade-imp-nbm` | Histórico (NBM, 1989–1996) | `exp-nbm`, `imp-nbm` |
+| `validation` | Validação | `exp-validacao`, `imp-validacao`, `exp-mun-validacao`, `imp-mun-validacao` |
+| `repetro` | REPETRO | `exp-repetro`, `imp-repetro` |
+| `auxiliary` | Tabelas auxiliares (20 CSVs) | `ncm`, `sh`, `cuci`, `cgce`, `isic`, `siit`, `fat_agreg`, `unidade`, `ppi`, `ppe`, `grupo`, `pais`, `pais_bloco`, `uf`, `uf_mun`, `via`, `urf`, `isic_cuci`, `nbm`, `nbm_ncm` |
+| `other` | Outras tabelas | `ncm-vigente`, `tabelas-auxiliares` |
 
 ## Documentação dos dados
 
@@ -107,23 +137,21 @@ O que cada dataset contém, de onde vem, como chega ao lake e os cuidados de uso
 
 ## Migração de comexdown
 
-Se você usava o pacote `comexdown`, atualize a instalação e os imports:
+Se você usava o pacote `comexdown`, remova-o e instale o `comex-fetcher`:
 
 ```bash
 pip uninstall comexdown
-pip install git+https://github.com/Quantilica/comex-fetcher.git
+quantilica install comex
+# ou como dependência em um projeto uv:
+uv add comex-fetcher --index https://index.quantilica.com/simple/
 ```
 
-```python
-# Antes
-import comexdown
+O pacote deixou de expor funções de download direto no módulo raiz (`get_year`, `get_table`, `download_all`) e passou a operar pela CLI `quantilica comex` (ou `comex-fetcher`) e pelos módulos `comex_fetcher.catalog`, `comex_fetcher.urls`, `comex_fetcher.storage` e `comex_fetcher.lake`:
 
-comexdown.get_year(data_dir, year=2023)
-
-# Depois
-import comex_fetcher
-
-comex_fetcher.get_year(data_dir, year=2023)
+```bash
+# Antes (comexdown): comexdown.get_year(data_dir, year=2023)
+# Agora (CLI com download idempotente):
+quantilica comex sync trade-exp trade-imp -o ./dados
 ```
 
 ## Desenvolvimento
