@@ -18,6 +18,7 @@ import shutil
 import tempfile
 import unicodedata
 import zipfile
+from contextlib import ExitStack
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -456,102 +457,114 @@ class LakeConverter:
 
         writers: dict[str, LakeWriter] = {}
 
-        for path in files:
-            dataset_id = resolve_dataset(path)
-            if not dataset_id or dataset_id not in allowed:
-                continue
-
-            is_trade = dataset_id in TRADE_DATASETS
-            part_keys: list[str] = ["ano"] if is_trade else []
-            part_vals: dict[str, Any] = {}
-
-            if is_trade:
-                year = resolve_year(path)
-                if year is None:
-                    result.errors.append(
-                        f"{path.name}: não foi possível inferir ano da partição"
-                    )
-                    continue
-                part_vals["ano"] = year
-
-            writer_key = f"{dataset_id}:" + ",".join(part_keys)
-            if writer_key not in writers:
-                alias = DATASET_ALIASES.get(dataset_id, dataset_id.replace("-", "_"))
-                writers[writer_key] = LakeWriter(
-                    lake_dir / SOURCE_ID / dataset_id,
-                    DatasetDescriptor(
-                        source_id=SOURCE_ID,
-                        dataset_id=dataset_id,
-                        alias=alias,
-                        partition_keys=part_keys,
-                        partition_types=partition_types_for(part_keys),
-                    ),
-                    force=force,
-                )
-            writer = writers[writer_key]
-
-            try:
-                tag = f"comex-fetcher {__version__}"
-                suffix = path.suffix.lower()
-                # Decisão de pular antes de qualquer acesso ao bruto (o bruto pode
-                # estar em disco de rede lento): só o sidecar e os rodapés do lake.
-                # CSV e JSON viram um Parquet de chave conhecida; XLSX e ZIP só
-                # conhecem suas abas e membros depois de abertos, então cada
-                # Parquet declara a lista de saídas do arquivo (origin_outputs) e o
-                # pulo exige que todas existam: conversão interrompida ou membro
-                # que falha deixa a declaração incompleta e o arquivo é reaberto.
-                if dataset_id == "ncm-vigente" or suffix == ".csv":
-                    if writer.is_current(path, partitions=part_vals):
-                        result.skipped += 1
-                        continue
-                elif suffix in {".xlsx", ".zip"} and writer.origin_complete(path):
-                    result.skipped += len(writer.origin_outputs(path) or ()) or 1
+        # Um dataset por vez: os arquivos de um dataset passam por uma só conexão
+        # DuckDB (``LakeWriter.session()``), fechada quando o dataset muda. A
+        # ordenação é estável: dentro do dataset vale a ordem de antes.
+        files.sort(key=lambda p: resolve_dataset(p) or "")
+        sessao_dataset: str | None = None
+        with ExitStack() as sessao:
+            for path in files:
+                dataset_id = resolve_dataset(path)
+                if not dataset_id or dataset_id not in allowed:
                     continue
 
-                if dataset_id == "ncm-vigente":
-                    check_file(path)
-                    written = writer.write_polars(
-                        read_ncm_vigente(path),
-                        path,
-                        partitions=part_vals,
-                        converter=tag,
-                    )
-                    statuses = [written.status]
-                elif suffix == ".csv":
-                    check_file(path)
-                    with tempfile.TemporaryDirectory(
-                        dir=os.environ.get("QUANTILICA_LAKE_SCRATCH") or None
-                    ) as tmp:
-                        written = _write_csv(
-                            writer,
-                            path,
-                            scratch_dir=Path(tmp),
-                            partitions=part_vals,
-                            separator=";",
-                            encoding="latin-1",
-                            converter=tag,
-                            **CSV_DIALECT,
+                is_trade = dataset_id in TRADE_DATASETS
+                part_keys: list[str] = ["ano"] if is_trade else []
+                part_vals: dict[str, Any] = {}
+
+                if is_trade:
+                    year = resolve_year(path)
+                    if year is None:
+                        result.errors.append(
+                            f"{path.name}: não foi possível inferir ano da partição"
                         )
-                    statuses = [written.status]
-                elif suffix == ".xlsx":
-                    statuses = self._write_sheets(writer, path, part_vals, tag)
-                elif suffix == ".zip":
-                    statuses = self._write_zip(writer, path, part_vals, tag)
-                else:
-                    result.errors.append(f"{path.name}: formato não suportado")
-                    continue
-            except (SoftErrorPayloadError, LakeError, OSError, duckdb.Error) as exc:
-                result.errors.append(f"{path.name}: {_first_line(exc)}")
-                continue
-            except Exception as exc:  # noqa: BLE001 - erro contado por arquivo
-                result.errors.append(f"{path.name}: {_first_line(exc)}")
-                continue
+                        continue
+                    part_vals["ano"] = year
 
-            for status in statuses:
-                if status == "skipped":
-                    result.skipped += 1
-                else:
-                    result.converted += 1
+                writer_key = f"{dataset_id}:" + ",".join(part_keys)
+                if writer_key not in writers:
+                    alias = DATASET_ALIASES.get(
+                        dataset_id, dataset_id.replace("-", "_")
+                    )
+                    writers[writer_key] = LakeWriter(
+                        lake_dir / SOURCE_ID / dataset_id,
+                        DatasetDescriptor(
+                            source_id=SOURCE_ID,
+                            dataset_id=dataset_id,
+                            alias=alias,
+                            partition_keys=part_keys,
+                            partition_types=partition_types_for(part_keys),
+                        ),
+                        force=force,
+                    )
+                writer = writers[writer_key]
+                if sessao_dataset != dataset_id:
+                    sessao.close()
+                    sessao.enter_context(writer.session())
+                    sessao_dataset = dataset_id
+
+                try:
+                    tag = f"comex-fetcher {__version__}"
+                    suffix = path.suffix.lower()
+                    # Decisão de pular antes de qualquer acesso ao bruto (o bruto pode
+                    # estar em disco de rede lento): só o sidecar e os rodapés do lake.
+                    # CSV e JSON viram um Parquet de chave conhecida; XLSX e ZIP só
+                    # conhecem suas abas e membros depois de abertos, então cada
+                    # Parquet declara a lista de saídas do arquivo (origin_outputs) e o
+                    # pulo exige que todas existam: conversão interrompida ou membro
+                    # que falha deixa a declaração incompleta e o arquivo é reaberto.
+                    if dataset_id == "ncm-vigente" or suffix == ".csv":
+                        if writer.is_current(path, partitions=part_vals):
+                            result.skipped += 1
+                            continue
+                    elif suffix in {".xlsx", ".zip"} and writer.origin_complete(path):
+                        result.skipped += len(writer.origin_outputs(path) or ()) or 1
+                        continue
+
+                    if dataset_id == "ncm-vigente":
+                        check_file(path)
+                        written = writer.write_polars(
+                            read_ncm_vigente(path),
+                            path,
+                            partitions=part_vals,
+                            converter=tag,
+                        )
+                        statuses = [written.status]
+                    elif suffix == ".csv":
+                        check_file(path)
+                        with tempfile.TemporaryDirectory(
+                            dir=os.environ.get("QUANTILICA_LAKE_SCRATCH") or None
+                        ) as tmp:
+                            written = _write_csv(
+                                writer,
+                                path,
+                                scratch_dir=Path(tmp),
+                                partitions=part_vals,
+                                separator=";",
+                                encoding="latin-1",
+                                converter=tag,
+                                **CSV_DIALECT,
+                            )
+                        statuses = [written.status]
+                    elif suffix == ".xlsx":
+                        statuses = self._write_sheets(writer, path, part_vals, tag)
+                    elif suffix == ".zip":
+                        statuses = self._write_zip(writer, path, part_vals, tag)
+                    else:
+                        result.errors.append(f"{path.name}: formato não suportado")
+                        continue
+                except (SoftErrorPayloadError, LakeError, OSError, duckdb.Error) as exc:
+                    result.errors.append(f"{path.name}: {_first_line(exc)}")
+                    continue
+                except Exception as exc:  # noqa: BLE001 - erro contado por arquivo
+                    result.errors.append(f"{path.name}: {_first_line(exc)}")
+                    continue
+
+                for status in statuses:
+                    if status == "skipped":
+                        result.skipped += 1
+                    else:
+                        result.converted += 1
 
         return result
 
