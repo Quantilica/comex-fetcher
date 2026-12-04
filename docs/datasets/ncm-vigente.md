@@ -105,7 +105,9 @@ As NCM de 8 dígitos do capítulo 87 (veículos) vigentes:
 import polars as pl
 
 ncm = pl.read_parquet("lake/comex/ncm-vigente/*.parquet")
-cap87 = ncm.filter((pl.col("nivel_digitos") == 8) & pl.col("codigo_ncm").str.starts_with("87"))
+cap87 = ncm.filter(
+    (pl.col("nivel_digitos") == 8) & pl.col("codigo_ncm").str.starts_with("87")
+)
 print(cap87.height, cap87.select("codigo_ncm", "descricao").head())
 ```
 
