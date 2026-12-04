@@ -14,12 +14,15 @@ pytest.importorskip("quantilica.analytics.lake")
 pytest.importorskip("duckdb")
 
 import polars as pl
-from quantilica.analytics.lake import check_dataset, scan_dataset
+from quantilica.analytics.lake import LakeWriter, check_dataset, scan_dataset
+from quantilica.core.lake import DatasetDescriptor
 from typer.testing import CliRunner
 
 from comex_fetcher.lake import (
     ALL_DATASETS,
+    CSV_DIALECT,
     SOURCE_ID,
+    aux_table_id,
     canonical_raw_rel,
     converter,
     resolve_dataset,
@@ -129,6 +132,108 @@ def test_auxiliar_so_com_nome_do_servidor_grava_a_chave_do_id(tmp_path: Path) ->
     # segunda rodada: em dia, sem reescrever
     again = converter.convert(raw_dir, lake_dir)
     assert again.converted == 0 and again.skipped == 1
+
+
+def _grava_como_antes(
+    lake_dir: Path, raw: Path, key: str, dataset_id: str = "auxiliary-tables"
+) -> None:
+    """Grava ``raw`` com a chave do nome do servidor, como a versão anterior fazia."""
+    writer = LakeWriter(
+        lake_dir / SOURCE_ID / "auxiliary-tables",
+        DatasetDescriptor(
+            source_id=SOURCE_ID,
+            dataset_id=dataset_id,
+            alias="auxiliary_tables",
+            partition_keys=[],
+            partition_types={},
+        ),
+    )
+    with writer.session():
+        writer.write_duckdb(
+            raw,
+            file_key_name=key,
+            separator=";",
+            encoding="latin-1",
+            converter="comex-fetcher 2.8.1",
+            **CSV_DIALECT,
+        )
+
+
+def test_auxiliar_com_chave_antiga_do_servidor_perde_o_parquet_antigo(
+    tmp_path: Path,
+) -> None:
+    raw_dir, lake_dir = tmp_path / "raw", tmp_path / "lake"
+    aux = raw_dir / "auxiliary-tables"
+    aux.mkdir(parents=True)
+    raw = aux / "PAIS.csv"
+    raw.write_text(_PAIS, encoding="latin-1")
+    _grava_como_antes(lake_dir, raw, "PAIS")
+    assert _aux_parquets(lake_dir) == ["PAIS.parquet"]
+
+    res = converter.convert(raw_dir, lake_dir)
+    assert not res.errors, res.errors
+    assert _aux_parquets(lake_dir) == ["pais.parquet"]
+    assert len(res.warnings) == 1 and "PAIS.parquet" in res.warnings[0]
+    assert scan_dataset(lake_dir / SOURCE_ID / "auxiliary-tables").collect().height == 2
+
+    # segunda rodada: em dia, nada a remover
+    again = converter.convert(raw_dir, lake_dir)
+    assert again.converted == 0 and again.warnings == []
+    assert _aux_parquets(lake_dir) == ["pais.parquet"]
+
+
+def test_auxiliar_antigo_com_a_nova_em_dia_tambem_e_removido(tmp_path: Path) -> None:
+    raw_dir, lake_dir = tmp_path / "raw", tmp_path / "lake"
+    aux = raw_dir / "auxiliary-tables"
+    aux.mkdir(parents=True)
+    raw = aux / "PAIS.csv"
+    raw.write_text(_PAIS, encoding="latin-1")
+    assert not converter.convert(raw_dir, lake_dir).errors
+    _grava_como_antes(lake_dir, raw, "PAIS")
+    assert _aux_parquets(lake_dir) == ["PAIS.parquet", "pais.parquet"]
+
+    res = converter.convert(raw_dir, lake_dir)
+    assert res.converted == 0 and res.skipped == 1
+    assert _aux_parquets(lake_dir) == ["pais.parquet"]
+    assert len(res.warnings) == 1
+
+
+def test_auxiliar_so_sai_o_parquet_com_origem_do_nome_do_servidor(
+    tmp_path: Path,
+) -> None:
+    raw_dir, lake_dir = tmp_path / "raw", tmp_path / "lake"
+    aux = raw_dir / "auxiliary-tables"
+    aux.mkdir(parents=True)
+    raw = aux / "PAIS.csv"
+    raw.write_text(_PAIS, encoding="latin-1")
+    # mesma chave "PAIS", mas a origem é outro arquivo: fica
+    outro = tmp_path / "outro" / "PAIS_extra.csv"
+    outro.parent.mkdir()
+    outro.write_text(_PAIS, encoding="latin-1")
+    _grava_como_antes(lake_dir, outro, "PAIS")
+    # outro dataset no rodapé, mesma origem: fica
+    _grava_como_antes(lake_dir, raw, "PAIS_antigo", dataset_id="repetro")
+
+    res = converter.convert(raw_dir, lake_dir)
+    assert not res.errors, res.errors
+    assert res.warnings == []
+    assert _aux_parquets(lake_dir) == [
+        "PAIS.parquet",
+        "PAIS_antigo.parquet",
+        "pais.parquet",
+    ]
+
+
+def test_aux_table_id_aceita_a_pasta_de_cima_como_resolve_dataset() -> None:
+    assert aux_table_id("auxiliary-tables/PAIS.csv") == "pais"
+    assert aux_table_id("auxiliary-tables/sub/PAIS.csv") == "pais"
+    assert aux_table_id("raw/auxiliary-tables/PAIS.csv") == "pais"
+    assert aux_table_id("tabelas_auxiliares_ncm_sh/x/NCM_SH.csv") == "sh"
+    assert aux_table_id("auxiliary-tables/exp/PAIS.csv") is None
+    assert aux_table_id("exp/sub/PAIS.csv") is None
+    assert canonical_raw_rel("auxiliary-tables/sub/PAIS.csv") == (
+        "auxiliary-tables/sub/pais.csv"
+    )
 
 
 def test_converter_datasets() -> None:

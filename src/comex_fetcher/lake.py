@@ -26,10 +26,19 @@ from typing import TYPE_CHECKING, Any
 try:
     import duckdb
     import polars as pl
-    from quantilica.analytics.lake import LakeError, LakeWriter, output_id
+    import pyarrow.parquet as pq
+    from pyarrow import ArrowException
+    from quantilica.analytics.lake import (
+        META_FILE_KEY,
+        LakeError,
+        LakeWriter,
+        footer_from_metadata,
+        output_id,
+    )
     from quantilica.core.lake import (
         DatasetDescriptor,
         composite_file_key,
+        dataset_lock,
         partition_types_for,
         select_current,
     )
@@ -115,24 +124,34 @@ _AUX_SERVER_NAMES: dict[str, str] = {
 
 @dataclass
 class ConvertResult:
-    """Counts of a conversion run; ``errors`` holds one message per failure."""
+    """Counts of a conversion run; ``errors`` holds one message per failure.
+
+    ``warnings`` lists what the run did beyond converting: the Parquets of an
+    auxiliary table written under the server's file name (``PAIS.parquet``) that were
+    removed because the table now has the fetcher's key (``pais.parquet``).
+    """
 
     converted: int = 0
     skipped: int = 0
     errors: list[str] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)
+
+
+def _folder_dataset(name: str) -> str | None:
+    """Dataset id de um nome de pasta (o id ou um alias dele), ou ``None``."""
+    name = name.lower()
+    if name in ALL_DATASETS:
+        return name
+    return REVERSE_ALIASES.get(name)
 
 
 def resolve_dataset(path: Path) -> str | None:
     """Infer dataset id from parent directory or filename."""
-    parent_name = path.parent.name.lower()
-    if parent_name in ALL_DATASETS:
-        return parent_name
-    if parent_name in REVERSE_ALIASES:
-        return REVERSE_ALIASES[parent_name]
-    if path.parent.parent.name.lower() in ALL_DATASETS:
-        return path.parent.parent.name.lower()
-    if path.parent.parent.name.lower() in REVERSE_ALIASES:
-        return REVERSE_ALIASES[path.parent.parent.name.lower()]
+    folder = _folder_dataset(path.parent.name) or _folder_dataset(
+        path.parent.parent.name
+    )
+    if folder:
+        return folder
     for ds in ALL_DATASETS:
         if path.name.lower().startswith(ds):
             return ds
@@ -145,12 +164,18 @@ def resolve_dataset(path: Path) -> str | None:
 def aux_table_id(rel: str) -> str | None:
     """Id da tabela auxiliar (``ncm``, ``sh``...) de um bruto com o nome do servidor.
 
-    ``None`` se o arquivo não está na pasta ``auxiliary-tables`` (ou num alias dela)
-    ou se o nome não é o de nenhuma tabela do ``AUX_TABLES``.
+    A pasta é a que :func:`resolve_dataset` usa: a imediata ou, se ela não é de nenhum
+    dataset, a de cima. ``None`` se essa pasta não é ``auxiliary-tables`` (ou um alias
+    dela) ou se o nome não é o de nenhuma tabela do ``AUX_TABLES``.
     """
-    parent, _, name = rel.rpartition("/")
-    folder = parent.rsplit("/", 1)[-1].lower()
-    if REVERSE_ALIASES.get(folder, folder) != "auxiliary-tables":
+    parts = rel.split("/")
+    name = parts[-1]
+    folder = None
+    for candidate in reversed(parts[:-1][-2:]):
+        folder = _folder_dataset(candidate)
+        if folder:
+            break
+    if folder != "auxiliary-tables":
         return None
     return _AUX_SERVER_NAMES.get(name.lower())
 
@@ -308,6 +333,55 @@ def _is_csv_error(exc: BaseException) -> bool:
         or "Error when sniffing" in message
         or "csv" in type(exc).__name__.lower()
     )
+
+
+def _drop_server_named_aux(
+    writer: LakeWriter, aux_key: str, result: ConvertResult
+) -> None:
+    """Apaga o Parquet que a chave antiga do servidor deixou ao lado de ``<aux_key>``.
+
+    Antes, um bruto com o nome do servidor (``PAIS.csv``) gravava ``PAIS.parquet``; a
+    tabela agora tem a chave do fetcher (``pais.parquet``), e o antigo ficaria ao lado
+    com as mesmas linhas. Só sai o Parquet que (1) tem outra chave de arquivo que
+    ``aux_key``, (2) vem deste source e deste dataset e (3) foi gravado a partir de um
+    bruto com o nome do servidor desta mesma tabela (``origin_file`` ``PAIS.csv``, sem
+    diferenciar maiúsculas); qualquer outro Parquet da pasta fica. Cada remoção vira um
+    aviso no resultado. Sem a saída ``<aux_key>`` o chamador nem chega aqui: o antigo
+    só é apagado com a nova em dia.
+    """
+    dataset_dir = writer.dataset_dir
+    descriptor = writer.descriptor
+    new_name = f"{aux_key}.parquet"
+    with dataset_lock(dataset_dir):
+        new = dataset_dir / new_name
+        if not new.is_file():
+            return
+        for path in sorted(dataset_dir.glob("*.parquet")):
+            if path.name == new_name:
+                continue
+            try:
+                if path.samefile(new):  # sistema de arquivos sem distinção de caixa
+                    continue
+                with pq.ParquetFile(path) as parquet:
+                    footer = footer_from_metadata(parquet.metadata)
+            except (OSError, ArrowException):
+                continue
+            origin = footer.get("quantilica.origin_file", "")
+            if (
+                footer.get(META_FILE_KEY) in (None, aux_key)
+                or footer.get("quantilica.source_id") != descriptor.source_id
+                or footer.get("quantilica.dataset_id") != descriptor.dataset_id
+                or _AUX_SERVER_NAMES.get(origin.lower()) != aux_key
+            ):
+                continue
+            try:
+                path.unlink()
+            except OSError as exc:
+                result.warnings.append(f"{path.name}: não foi possível apagar ({exc})")
+                continue
+            result.warnings.append(
+                f"{path.name}: removido; a tabela agora é {new_name} (chave do fetcher)"
+            )
 
 
 def _write_csv(
@@ -554,6 +628,8 @@ class LakeConverter:
                         if writer.is_current(
                             path, partitions=part_vals, file_key_name=aux_key
                         ):
+                            if aux_key is not None:
+                                _drop_server_named_aux(writer, aux_key, result)
                             result.skipped += 1
                             continue
                     elif suffix in {".xlsx", ".zip"} and writer.origin_complete(path):
@@ -586,6 +662,8 @@ class LakeConverter:
                                 **CSV_DIALECT,
                             )
                         statuses = [written.status]
+                        if aux_key is not None:
+                            _drop_server_named_aux(writer, aux_key, result)
                     elif suffix == ".xlsx":
                         statuses = self._write_sheets(writer, path, part_vals, tag)
                     elif suffix == ".zip":

@@ -10,6 +10,7 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 ### Corrigido
 
 - `lake`: `canonical_raw_rel` normaliza também as tabelas auxiliares com o nome do servidor. Na pasta `auxiliary-tables` (ou num alias dela), `NCM.csv`, `NCM_SH.csv`, `NCM_CUCI.csv`, `PAIS_BLOCO.csv` e os demais nomes de `AUX_TABLES` (sem diferenciar maiúsculas) viram a chave do fetcher (`ncm`, `sh`, `cuci`, `pais_bloco`), a mesma de `ncm@AAAAMMDD.csv`: `select_current` escolhe a versão carimbada e o arquivo sem carimbo só é convertido quando está sozinho. Antes, `NCM.csv` e `ncm@AAAAMMDD.csv` do mesmo conteúdo davam dois Parquets (`NCM` e `ncm`). Um arquivo sozinho com o nome do servidor passa a gravar a saída como `<id>.parquet` (`ncm.parquet`, não `NCM.parquet`).
+- `lake`: ao converter uma tabela auxiliar, o Parquet que a versão anterior gravou com a chave do nome do servidor (`PAIS.parquet`) é removido quando a saída `<id>.parquet` está em dia, para a pasta não ficar com `PAIS.parquet` e `pais.parquet`. Só sai o Parquet de outra chave, do mesmo source e dataset, cujo `quantilica.origin_file` é o nome do servidor da mesma tabela (sem diferenciar maiúsculas); qualquer outro fica. A remoção roda sob o `dataset_lock` e cada arquivo apagado entra em `ConvertResult.warnings` (campo novo). `aux_table_id` passa a olhar a pasta imediata e, se ela não é de nenhum dataset, a de cima, como `resolve_dataset`.
 
 ## [2.8.1] - 2026-12-01
 
