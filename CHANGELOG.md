@@ -5,6 +5,12 @@ Todas as mudanças notáveis deste projeto serão documentadas neste arquivo.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
+## [Unreleased]
+
+### Corrigido
+
+- `lake`: `canonical_raw_rel` normaliza também as tabelas auxiliares com o nome do servidor. Na pasta `auxiliary-tables` (ou num alias dela), `NCM.csv`, `NCM_SH.csv`, `NCM_CUCI.csv`, `PAIS_BLOCO.csv` e os demais nomes de `AUX_TABLES` (sem diferenciar maiúsculas) viram a chave do fetcher (`ncm`, `sh`, `cuci`, `pais_bloco`), a mesma de `ncm@AAAAMMDD.csv`: `select_current` escolhe a versão carimbada e o arquivo sem carimbo só é convertido quando está sozinho. Antes, `NCM.csv` e `ncm@AAAAMMDD.csv` do mesmo conteúdo davam dois Parquets (`NCM` e `ncm`). Um arquivo sozinho com o nome do servidor passa a gravar a saída como `<id>.parquet` (`ncm.parquet`, não `NCM.parquet`).
+
 ## [2.8.1] - 2026-12-01
 
 ### Alterado

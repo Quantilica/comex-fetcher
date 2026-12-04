@@ -66,11 +66,69 @@ def test_canonical_raw_rel() -> None:
         "trade_exp_mun/exp-mun_2024.csv"
     )
     # nomes do fetcher e tabelas auxiliares não mudam
-    for unchanged in ("exp/exp_1997@20210727.csv", "auxiliary-tables/UF_MUN.csv"):
+    for unchanged in (
+        "exp/exp_1997@20210727.csv",
+        "auxiliary-tables/uf_mun@20261006.csv",
+        "auxiliary-tables/leia-me.csv",
+        "exp/NCM.csv",
+    ):
         assert canonical_raw_rel(unchanged) == unchanged
+    # tabelas auxiliares com o nome do servidor: a chave do fetcher
+    assert canonical_raw_rel("auxiliary-tables/NCM.csv") == "auxiliary-tables/ncm.csv"
+    assert canonical_raw_rel("auxiliary-tables/NCM_SH.csv") == "auxiliary-tables/sh.csv"
+    assert canonical_raw_rel("auxiliary-tables/ncm_cuci.csv") == (
+        "auxiliary-tables/cuci.csv"
+    )
+    assert canonical_raw_rel("auxiliary-tables/PAIS_BLOCO.csv") == (
+        "auxiliary-tables/pais_bloco.csv"
+    )
+    assert canonical_raw_rel("auxiliary-tables/UF_MUN.csv") == (
+        "auxiliary-tables/uf_mun.csv"
+    )
+    assert canonical_raw_rel("tabelas_auxiliares_ncm_sh/PAIS.csv") == (
+        "tabelas_auxiliares_ncm_sh/pais.csv"
+    )
     # NBM dentro da pasta municipal: fora do lugar
     assert canonical_raw_rel("exp-mun/EXP_1989_NBM.csv") is None
     assert canonical_raw_rel("imp/IMP_2024_MUN.csv") is None
+
+
+_PAIS = "CO_PAIS;NO_PAIS\n105;Brasil\n249;Estados Unidos\n"
+
+
+def _aux_parquets(lake_dir: Path) -> list[str]:
+    folder = lake_dir / SOURCE_ID / "auxiliary-tables"
+    return sorted(p.name for p in folder.rglob("*.parquet"))
+
+
+def test_auxiliar_com_nome_do_servidor_e_versao_carimbada_dao_um_parquet(
+    tmp_path: Path,
+) -> None:
+    raw_dir, lake_dir = tmp_path / "raw", tmp_path / "lake"
+    aux = raw_dir / "auxiliary-tables"
+    aux.mkdir(parents=True)
+    (aux / "PAIS.csv").write_text(_PAIS, encoding="latin-1")
+    (aux / "pais@20261006.csv").write_text(_PAIS, encoding="latin-1")
+
+    res = converter.convert(raw_dir, lake_dir)
+    assert not res.errors, res.errors
+    assert res.converted == 1
+    assert _aux_parquets(lake_dir) == ["pais.parquet"]
+    assert scan_dataset(lake_dir / SOURCE_ID / "auxiliary-tables").collect().height == 2
+
+
+def test_auxiliar_so_com_nome_do_servidor_grava_a_chave_do_id(tmp_path: Path) -> None:
+    raw_dir, lake_dir = tmp_path / "raw", tmp_path / "lake"
+    aux = raw_dir / "auxiliary-tables"
+    aux.mkdir(parents=True)
+    (aux / "PAIS_BLOCO.csv").write_text("CO_PAIS;CO_BLOCO\n105;1\n", encoding="latin-1")
+
+    res = converter.convert(raw_dir, lake_dir)
+    assert not res.errors, res.errors
+    assert _aux_parquets(lake_dir) == ["pais_bloco.parquet"]
+    # segunda rodada: em dia, sem reescrever
+    again = converter.convert(raw_dir, lake_dir)
+    assert again.converted == 0 and again.skipped == 1
 
 
 def test_converter_datasets() -> None:

@@ -41,6 +41,7 @@ except ImportError as exc:
     ) from exc
 
 from comex_fetcher import __version__
+from comex_fetcher.constants import AUX_TABLES
 from comex_fetcher.payload import SoftErrorPayloadError, check_file
 
 if TYPE_CHECKING:
@@ -104,6 +105,13 @@ _SERVER_TRADE_NAME = re.compile(
     re.IGNORECASE,
 )
 
+#: nome com que o servidor publica as tabelas auxiliares (``NCM.csv``, ``NCM_SH.csv``,
+#: ``PAIS_BLOCO.csv``), em minúsculas, para o id da tabela (``ncm``, ``sh``,
+#: ``pais_bloco``): o nome que o fetcher dá ao bruto (``sh@AAAAMMDD.csv``).
+_AUX_SERVER_NAMES: dict[str, str] = {
+    server.lower(): table_id for table_id, server in AUX_TABLES.items()
+}
+
 
 @dataclass
 class ConvertResult:
@@ -134,6 +142,19 @@ def resolve_dataset(path: Path) -> str | None:
     return None
 
 
+def aux_table_id(rel: str) -> str | None:
+    """Id da tabela auxiliar (``ncm``, ``sh``...) de um bruto com o nome do servidor.
+
+    ``None`` se o arquivo não está na pasta ``auxiliary-tables`` (ou num alias dela)
+    ou se o nome não é o de nenhuma tabela do ``AUX_TABLES``.
+    """
+    parent, _, name = rel.rpartition("/")
+    folder = parent.rsplit("/", 1)[-1].lower()
+    if REVERSE_ALIASES.get(folder, folder) != "auxiliary-tables":
+        return None
+    return _AUX_SERVER_NAMES.get(name.lower())
+
+
 def canonical_raw_rel(rel: str) -> str | None:
     """Chave do bruto ``rel`` (relativo à raiz) para escolher a versão corrente.
 
@@ -145,11 +166,20 @@ def canonical_raw_rel(rel: str) -> str | None:
     antiga) da chave do fetcher: perde para a carimbada e só é convertido
     quando está sozinho. Os demais nomes voltam inalterados.
 
+    O mesmo vale para as tabelas auxiliares: na pasta ``auxiliary-tables`` (ou num
+    alias dela), o nome do servidor (``NCM.csv``, ``NCM_SH.csv``, ``PAIS_BLOCO.csv``;
+    sem diferenciar maiúsculas) vira ``auxiliary-tables/<id>.csv``, com o id do
+    ``AUX_TABLES`` (``ncm``, ``sh``, ``pais_bloco``), a chave de ``ncm@AAAAMMDD.csv``;
+    sem isso a tabela ganharia dois Parquets (``NCM`` e ``ncm``) com as mesmas linhas.
+
     Devolve ``None`` quando o nome do servidor não combina com a pasta
     (``exp-mun/EXP_1989_NBM.csv``, cópia fora do lugar): convertê-lo gravaria
     linhas NBM no dataset municipal.
     """
     parent, _, name = rel.rpartition("/")
+    aux_id = aux_table_id(rel)
+    if aux_id is not None:
+        return f"{parent}/{aux_id}.csv" if parent else f"{aux_id}.csv"
     match = _SERVER_TRADE_NAME.match(name)
     if not match:
         return rel
@@ -513,8 +543,17 @@ class LakeConverter:
                     # Parquet declara a lista de saídas do arquivo (origin_outputs) e o
                     # pulo exige que todas existam: conversão interrompida ou membro
                     # que falha deixa a declaração incompleta e o arquivo é reaberto.
+                    # Tabela auxiliar com o nome do servidor (``NCM.csv``): a chave da
+                    # saída é a do fetcher (``ncm``), não ``NCM``.
+                    aux_key = (
+                        aux_table_id(path.relative_to(input_dir).as_posix())
+                        if suffix == ".csv" and dataset_id == "auxiliary-tables"
+                        else None
+                    )
                     if dataset_id == "ncm-vigente" or suffix == ".csv":
-                        if writer.is_current(path, partitions=part_vals):
+                        if writer.is_current(
+                            path, partitions=part_vals, file_key_name=aux_key
+                        ):
                             result.skipped += 1
                             continue
                     elif suffix in {".xlsx", ".zip"} and writer.origin_complete(path):
@@ -540,6 +579,7 @@ class LakeConverter:
                                 path,
                                 scratch_dir=Path(tmp),
                                 partitions=part_vals,
+                                file_key_name=aux_key,
                                 separator=";",
                                 encoding="latin-1",
                                 converter=tag,
