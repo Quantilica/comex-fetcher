@@ -7,6 +7,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado
+
+- Teste da saída do `convert` sem o extra `analysis` e do catálogo (`GROUPS` e `list_datasets`, sem rede).
+
 ## [2.8.2] - 2026-12-04
 
 ### Corrigido
