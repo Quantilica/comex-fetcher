@@ -3,7 +3,7 @@
 
 [dataset]
 id = "ncm-vigente"
-contract_version = 2
+contract_version = 3
 colunas_extras = "erro"
 
 [[coluna]]
@@ -25,6 +25,7 @@ descricao = "`codigo_formatado` sem os pontos, para cruzar com `codigo_ncm` dos 
 nome = "descricao_ncm"
 nome_na_fonte = ["Descricao"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Descrição do código na NCM."
 
 [[coluna]]

@@ -3,13 +3,14 @@
 
 [dataset]
 id = "auxiliary-tables"
-contract_version = 2
+contract_version = 3
 colunas_extras = "erro"
 
 [[coluna]]
 nome = "codigo_cgce_n3"
 nome_na_fonte = ["CO_CGCE_N3"]
 tipo = "string"
+limpeza = "aparar"
 chave_cruzamento = true
 descricao = "Código de CGCE, nível 3."
 
@@ -17,24 +18,28 @@ descricao = "Código de CGCE, nível 3."
 nome = "nome_cgce_n3"
 nome_na_fonte = ["NO_CGCE_N3"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de CGCE, nível 3."
 
 [[coluna]]
 nome = "nome_cgce_n3_ingles"
 nome_na_fonte = ["NO_CGCE_N3_ING"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de CGCE, nível 3 em inglês."
 
 [[coluna]]
 nome = "nome_cgce_n3_espanhol"
 nome_na_fonte = ["NO_CGCE_N3_ESP"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de CGCE, nível 3 em espanhol."
 
 [[coluna]]
 nome = "codigo_cgce_n2"
 nome_na_fonte = ["CO_CGCE_N2"]
 tipo = "string"
+limpeza = "aparar"
 chave_cruzamento = true
 descricao = "Código de CGCE, nível 2."
 
@@ -42,24 +47,28 @@ descricao = "Código de CGCE, nível 2."
 nome = "nome_cgce_n2"
 nome_na_fonte = ["NO_CGCE_N2"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de CGCE, nível 2."
 
 [[coluna]]
 nome = "nome_cgce_n2_ingles"
 nome_na_fonte = ["NO_CGCE_N2_ING"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de CGCE, nível 2 em inglês."
 
 [[coluna]]
 nome = "nome_cgce_n2_espanhol"
 nome_na_fonte = ["NO_CGCE_N2_ESP"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de CGCE, nível 2 em espanhol."
 
 [[coluna]]
 nome = "codigo_cgce_n1"
 nome_na_fonte = ["CO_CGCE_N1"]
 tipo = "string"
+limpeza = "aparar"
 chave_cruzamento = true
 descricao = "Código de CGCE, nível 1."
 
@@ -67,24 +76,28 @@ descricao = "Código de CGCE, nível 1."
 nome = "nome_cgce_n1"
 nome_na_fonte = ["NO_CGCE_N1"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de CGCE, nível 1."
 
 [[coluna]]
 nome = "nome_cgce_n1_ingles"
 nome_na_fonte = ["NO_CGCE_N1_ING"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de CGCE, nível 1 em inglês."
 
 [[coluna]]
 nome = "nome_cgce_n1_espanhol"
 nome_na_fonte = ["NO_CGCE_N1_ESP"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de CGCE, nível 1 em espanhol."
 
 [[coluna]]
 nome = "codigo_cuci_item"
 nome_na_fonte = ["CO_CUCI_ITEM"]
 tipo = "string"
+limpeza = "aparar"
 chave_cruzamento = true
 descricao = "Código de CUCI, item."
 
@@ -92,12 +105,14 @@ descricao = "Código de CUCI, item."
 nome = "nome_cuci_item"
 nome_na_fonte = ["NO_CUCI_ITEM"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de CUCI, item."
 
 [[coluna]]
 nome = "codigo_cuci_sub"
 nome_na_fonte = ["CO_CUCI_SUB"]
 tipo = "string"
+limpeza = "aparar"
 chave_cruzamento = true
 descricao = "Código de CUCI, subgrupo (`sub`)."
 
@@ -105,12 +120,14 @@ descricao = "Código de CUCI, subgrupo (`sub`)."
 nome = "nome_cuci_sub"
 nome_na_fonte = ["NO_CUCI_SUB"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de CUCI, subgrupo (`sub`)."
 
 [[coluna]]
 nome = "codigo_cuci_grupo"
 nome_na_fonte = ["CO_CUCI_GRUPO"]
 tipo = "string"
+limpeza = "aparar"
 chave_cruzamento = true
 descricao = "Código de CUCI, grupo."
 
@@ -118,12 +135,14 @@ descricao = "Código de CUCI, grupo."
 nome = "nome_cuci_grupo"
 nome_na_fonte = ["NO_CUCI_GRUPO"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de CUCI, grupo."
 
 [[coluna]]
 nome = "codigo_cuci_divisao"
 nome_na_fonte = ["CO_CUCI_DIVISAO"]
 tipo = "string"
+limpeza = "aparar"
 chave_cruzamento = true
 descricao = "Código de CUCI, divisão."
 
@@ -131,12 +150,14 @@ descricao = "Código de CUCI, divisão."
 nome = "nome_cuci_divisao"
 nome_na_fonte = ["NO_CUCI_DIVISAO"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de CUCI, divisão."
 
 [[coluna]]
 nome = "codigo_cuci_secao"
 nome_na_fonte = ["CO_CUCI_SEC"]
 tipo = "string"
+limpeza = "aparar"
 chave_cruzamento = true
 descricao = "Código de CUCI, seção."
 
@@ -144,12 +165,14 @@ descricao = "Código de CUCI, seção."
 nome = "nome_cuci_secao"
 nome_na_fonte = ["NO_CUCI_SEC"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de CUCI, seção."
 
 [[coluna]]
 nome = "codigo_fator_agregado"
 nome_na_fonte = ["CO_FAT_AGREG"]
 tipo = "string"
+limpeza = "aparar"
 chave_cruzamento = true
 descricao = "Código de fator agregado."
 
@@ -157,18 +180,21 @@ descricao = "Código de fator agregado."
 nome = "nome_fator_agregado"
 nome_na_fonte = ["NO_FAT_AGREG"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de fator agregado."
 
 [[coluna]]
 nome = "nome_grupo_fator_agregado"
 nome_na_fonte = ["NO_FAT_AGREG_GP"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome do grupo do fator agregado (por exemplo `PRODUTOS INDUSTRIALIZADOS` reúne `02` e `03`)."
 
 [[coluna]]
 nome = "codigo_subsetor_exportacao"
 nome_na_fonte = ["CO_EXP_SUBSET"]
 tipo = "string"
+limpeza = "aparar"
 chave_cruzamento = true
 descricao = "Código de grupo de produtos SECEX, subconjunto (`subset`)."
 
@@ -176,24 +202,28 @@ descricao = "Código de grupo de produtos SECEX, subconjunto (`subset`)."
 nome = "nome_subsetor_exportacao"
 nome_na_fonte = ["NO_EXP_SUBSET_POR"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de grupo de produtos SECEX, subconjunto (`subset`) em português."
 
 [[coluna]]
 nome = "nome_subsetor_exportacao_espanhol"
 nome_na_fonte = ["NO_EXP_SUBSET_ESP"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de grupo de produtos SECEX, subconjunto (`subset`) em espanhol."
 
 [[coluna]]
 nome = "nome_subsetor_exportacao_ingles"
 nome_na_fonte = ["NO_EXP_SUBSET_ING"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de grupo de produtos SECEX, subconjunto (`subset`) em inglês."
 
 [[coluna]]
 nome = "codigo_setor_exportacao"
 nome_na_fonte = ["CO_EXP_SET"]
 tipo = "string"
+limpeza = "aparar"
 chave_cruzamento = true
 descricao = "Código de grupo de produtos SECEX, conjunto (`set`)."
 
@@ -201,24 +231,28 @@ descricao = "Código de grupo de produtos SECEX, conjunto (`set`)."
 nome = "nome_setor_exportacao"
 nome_na_fonte = ["NO_EXP_SET"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de grupo de produtos SECEX, conjunto (`set`)."
 
 [[coluna]]
 nome = "nome_setor_exportacao_espanhol"
 nome_na_fonte = ["NO_EXP_SET_ESP"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de grupo de produtos SECEX, conjunto (`set`) em espanhol."
 
 [[coluna]]
 nome = "nome_setor_exportacao_ingles"
 nome_na_fonte = ["NO_EXP_SET_ING"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de grupo de produtos SECEX, conjunto (`set`) em inglês."
 
 [[coluna]]
 nome = "codigo_isic_classe"
 nome_na_fonte = ["CO_ISIC_CLASSE"]
 tipo = "string"
+limpeza = "aparar"
 chave_cruzamento = true
 descricao = "Código de ISIC, classe."
 
@@ -226,24 +260,28 @@ descricao = "Código de ISIC, classe."
 nome = "nome_isic_classe"
 nome_na_fonte = ["NO_ISIC_CLASSE"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de ISIC, classe."
 
 [[coluna]]
 nome = "nome_isic_classe_ingles"
 nome_na_fonte = ["NO_ISIC_CLASSE_ING"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de ISIC, classe em inglês."
 
 [[coluna]]
 nome = "nome_isic_classe_espanhol"
 nome_na_fonte = ["NO_ISIC_CLASSE_ESP"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de ISIC, classe em espanhol."
 
 [[coluna]]
 nome = "codigo_isic_grupo"
 nome_na_fonte = ["CO_ISIC_GRUPO"]
 tipo = "string"
+limpeza = "aparar"
 chave_cruzamento = true
 descricao = "Código de ISIC, grupo."
 
@@ -251,24 +289,28 @@ descricao = "Código de ISIC, grupo."
 nome = "nome_isic_grupo"
 nome_na_fonte = ["NO_ISIC_GRUPO"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de ISIC, grupo."
 
 [[coluna]]
 nome = "nome_isic_grupo_ingles"
 nome_na_fonte = ["NO_ISIC_GRUPO_ING"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de ISIC, grupo em inglês."
 
 [[coluna]]
 nome = "nome_isic_grupo_espanhol"
 nome_na_fonte = ["NO_ISIC_GRUPO_ESP"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de ISIC, grupo em espanhol."
 
 [[coluna]]
 nome = "codigo_isic_divisao"
 nome_na_fonte = ["CO_ISIC_DIVISAO"]
 tipo = "string"
+limpeza = "aparar"
 chave_cruzamento = true
 descricao = "Código de ISIC, divisão."
 
@@ -276,24 +318,28 @@ descricao = "Código de ISIC, divisão."
 nome = "nome_isic_divisao"
 nome_na_fonte = ["NO_ISIC_DIVISAO"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de ISIC, divisão."
 
 [[coluna]]
 nome = "nome_isic_divisao_ingles"
 nome_na_fonte = ["NO_ISIC_DIVISAO_ING"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de ISIC, divisão em inglês."
 
 [[coluna]]
 nome = "nome_isic_divisao_espanhol"
 nome_na_fonte = ["NO_ISIC_DIVISAO_ESP"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de ISIC, divisão em espanhol."
 
 [[coluna]]
 nome = "codigo_isic_secao"
 nome_na_fonte = ["CO_ISIC_SECAO"]
 tipo = "string"
+limpeza = "aparar"
 chave_cruzamento = true
 descricao = "Código de ISIC, seção."
 
@@ -301,24 +347,28 @@ descricao = "Código de ISIC, seção."
 nome = "nome_isic_secao"
 nome_na_fonte = ["NO_ISIC_SECAO"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de ISIC, seção."
 
 [[coluna]]
 nome = "nome_isic_secao_ingles"
 nome_na_fonte = ["NO_ISIC_SECAO_ING"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de ISIC, seção em inglês."
 
 [[coluna]]
 nome = "nome_isic_secao_espanhol"
 nome_na_fonte = ["NO_ISIC_SECAO_ESP"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de ISIC, seção em espanhol."
 
 [[coluna]]
 nome = "codigo_nbm"
 nome_na_fonte = ["CO_NBM"]
 tipo = "string"
+limpeza = "aparar"
 chave_cruzamento = true
 descricao = "Código de NBM."
 
@@ -326,12 +376,14 @@ descricao = "Código de NBM."
 nome = "nome_nbm"
 nome_na_fonte = ["NO_NBM"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de NBM."
 
 [[coluna]]
 nome = "codigo_ncm"
 nome_na_fonte = ["CO_NCM"]
 tipo = "string"
+limpeza = "aparar"
 chave_cruzamento = true
 descricao = "Código de NCM."
 
@@ -339,6 +391,7 @@ descricao = "Código de NCM."
 nome = "codigo_unidade_estatistica"
 nome_na_fonte = ["CO_UNID"]
 tipo = "string"
+limpeza = "aparar"
 chave_cruzamento = true
 descricao = "Código de unidade estatística da NCM."
 
@@ -346,6 +399,7 @@ descricao = "Código de unidade estatística da NCM."
 nome = "codigo_sh6"
 nome_na_fonte = ["CO_SH6"]
 tipo = "string"
+limpeza = "aparar"
 chave_cruzamento = true
 descricao = "Código de Sistema Harmonizado, subposição (SH6)."
 
@@ -353,6 +407,7 @@ descricao = "Código de Sistema Harmonizado, subposição (SH6)."
 nome = "codigo_ppe"
 nome_na_fonte = ["CO_PPE"]
 tipo = "string"
+limpeza = "aparar"
 chave_cruzamento = true
 descricao = "Código de Pauta de Produtos Exportados (PPE)."
 
@@ -360,6 +415,7 @@ descricao = "Código de Pauta de Produtos Exportados (PPE)."
 nome = "codigo_ppi"
 nome_na_fonte = ["CO_PPI"]
 tipo = "string"
+limpeza = "aparar"
 chave_cruzamento = true
 descricao = "Código de Pauta de Produtos Importados (PPI)."
 
@@ -367,6 +423,7 @@ descricao = "Código de Pauta de Produtos Importados (PPI)."
 nome = "codigo_siit"
 nome_na_fonte = ["CO_SIIT"]
 tipo = "string"
+limpeza = "aparar"
 chave_cruzamento = true
 descricao = "Código de SIIT (setores industriais por intensidade tecnológica)."
 
@@ -374,24 +431,28 @@ descricao = "Código de SIIT (setores industriais por intensidade tecnológica).
 nome = "nome_ncm"
 nome_na_fonte = ["NO_NCM_POR"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de NCM em português."
 
 [[coluna]]
 nome = "nome_ncm_espanhol"
 nome_na_fonte = ["NO_NCM_ESP"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de NCM em espanhol."
 
 [[coluna]]
 nome = "nome_ncm_ingles"
 nome_na_fonte = ["NO_NCM_ING"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de NCM em inglês."
 
 [[coluna]]
 nome = "codigo_pais"
 nome_na_fonte = ["CO_PAIS"]
 tipo = "string"
+limpeza = "aparar"
 chave_cruzamento = true
 descricao = "Código de país."
 
@@ -399,12 +460,14 @@ descricao = "Código de país."
 nome = "codigo_pais_iso_numerico"
 nome_na_fonte = ["CO_PAIS_ISON3"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Código numérico de país (ISO 3166-1 numérico, pelos valores: `004` Afeganistão)."
 
 [[coluna]]
 nome = "codigo_pais_iso_alfa3"
 nome_na_fonte = ["CO_PAIS_ISOA3"]
 tipo = "string"
+limpeza = "aparar"
 chave_cruzamento = true
 descricao = "Código alfabético de 3 letras do país (ISO 3166-1 alfa-3, pelos valores: `AFG` Afeganistão)."
 
@@ -412,24 +475,28 @@ descricao = "Código alfabético de 3 letras do país (ISO 3166-1 alfa-3, pelos 
 nome = "nome_pais"
 nome_na_fonte = ["NO_PAIS"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de país."
 
 [[coluna]]
 nome = "nome_pais_ingles"
 nome_na_fonte = ["NO_PAIS_ING"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de país em inglês."
 
 [[coluna]]
 nome = "nome_pais_espanhol"
 nome_na_fonte = ["NO_PAIS_ESP"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de país em espanhol."
 
 [[coluna]]
 nome = "codigo_bloco_economico"
 nome_na_fonte = ["CO_BLOCO"]
 tipo = "string"
+limpeza = "aparar"
 chave_cruzamento = true
 descricao = "Código de bloco de países."
 
@@ -437,78 +504,91 @@ descricao = "Código de bloco de países."
 nome = "nome_bloco_economico"
 nome_na_fonte = ["NO_BLOCO"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de bloco de países."
 
 [[coluna]]
 nome = "nome_bloco_economico_ingles"
 nome_na_fonte = ["NO_BLOCO_ING"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de bloco de países em inglês."
 
 [[coluna]]
 nome = "nome_bloco_economico_espanhol"
 nome_na_fonte = ["NO_BLOCO_ESP"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de bloco de países em espanhol."
 
 [[coluna]]
 nome = "nome_ppe"
 nome_na_fonte = ["NO_PPE"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de Pauta de Produtos Exportados (PPE)."
 
 [[coluna]]
 nome = "nome_ppe_capitalizado"
 nome_na_fonte = ["NO_PPE_MIN"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome em minúsculas e com acentos (`min`) de Pauta de Produtos Exportados (PPE)."
 
 [[coluna]]
 nome = "nome_ppe_ingles"
 nome_na_fonte = ["NO_PPE_ING"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de Pauta de Produtos Exportados (PPE) em inglês."
 
 [[coluna]]
 nome = "nome_ppi"
 nome_na_fonte = ["NO_PPI"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de Pauta de Produtos Importados (PPI)."
 
 [[coluna]]
 nome = "nome_ppi_capitalizado"
 nome_na_fonte = ["NO_PPI_MIN"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome em minúsculas e com acentos (`min`) de Pauta de Produtos Importados (PPI)."
 
 [[coluna]]
 nome = "nome_ppi_ingles"
 nome_na_fonte = ["NO_PPI_ING"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de Pauta de Produtos Importados (PPI) em inglês."
 
 [[coluna]]
 nome = "nome_sh6"
 nome_na_fonte = ["NO_SH6_POR"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de Sistema Harmonizado, subposição (SH6) em português."
 
 [[coluna]]
 nome = "nome_sh6_espanhol"
 nome_na_fonte = ["NO_SH6_ESP"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de Sistema Harmonizado, subposição (SH6) em espanhol."
 
 [[coluna]]
 nome = "nome_sh6_ingles"
 nome_na_fonte = ["NO_SH6_ING"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de Sistema Harmonizado, subposição (SH6) em inglês."
 
 [[coluna]]
 nome = "codigo_sh4"
 nome_na_fonte = ["CO_SH4"]
 tipo = "string"
+limpeza = "aparar"
 chave_cruzamento = true
 descricao = "Código de Sistema Harmonizado, posição (SH4)."
 
@@ -516,24 +596,28 @@ descricao = "Código de Sistema Harmonizado, posição (SH4)."
 nome = "nome_sh4"
 nome_na_fonte = ["NO_SH4_POR"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de Sistema Harmonizado, posição (SH4) em português."
 
 [[coluna]]
 nome = "nome_sh4_espanhol"
 nome_na_fonte = ["NO_SH4_ESP"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de Sistema Harmonizado, posição (SH4) em espanhol."
 
 [[coluna]]
 nome = "nome_sh4_ingles"
 nome_na_fonte = ["NO_SH4_ING"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de Sistema Harmonizado, posição (SH4) em inglês."
 
 [[coluna]]
 nome = "codigo_sh2"
 nome_na_fonte = ["CO_SH2"]
 tipo = "string"
+limpeza = "aparar"
 chave_cruzamento = true
 descricao = "Código de Sistema Harmonizado, capítulo (SH2)."
 
@@ -541,24 +625,28 @@ descricao = "Código de Sistema Harmonizado, capítulo (SH2)."
 nome = "nome_sh2"
 nome_na_fonte = ["NO_SH2_POR"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de Sistema Harmonizado, capítulo (SH2) em português."
 
 [[coluna]]
 nome = "nome_sh2_espanhol"
 nome_na_fonte = ["NO_SH2_ESP"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de Sistema Harmonizado, capítulo (SH2) em espanhol."
 
 [[coluna]]
 nome = "nome_sh2_ingles"
 nome_na_fonte = ["NO_SH2_ING"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de Sistema Harmonizado, capítulo (SH2) em inglês."
 
 [[coluna]]
 nome = "codigo_secao_sh"
 nome_na_fonte = ["CO_NCM_SECROM"]
 tipo = "string"
+limpeza = "aparar"
 chave_cruzamento = true
 descricao = "Código da seção do Sistema Harmonizado, em numeração romana (`I`, `II`...)."
 
@@ -566,30 +654,35 @@ descricao = "Código da seção do Sistema Harmonizado, em numeração romana (`
 nome = "nome_secao_sh"
 nome_na_fonte = ["NO_SEC_POR"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de Sistema Harmonizado, seção em português."
 
 [[coluna]]
 nome = "nome_secao_sh_espanhol"
 nome_na_fonte = ["NO_SEC_ESP"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de Sistema Harmonizado, seção em espanhol."
 
 [[coluna]]
 nome = "nome_secao_sh_ingles"
 nome_na_fonte = ["NO_SEC_ING"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de Sistema Harmonizado, seção em inglês."
 
 [[coluna]]
 nome = "nome_siit"
 nome_na_fonte = ["NO_SIIT"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de SIIT (setores industriais por intensidade tecnológica)."
 
 [[coluna]]
 nome = "codigo_uf"
 nome_na_fonte = ["CO_UF"]
 tipo = "string"
+limpeza = "aparar"
 chave_cruzamento = true
 descricao = "Código de unidade da federação."
 
@@ -597,24 +690,28 @@ descricao = "Código de unidade da federação."
 nome = "sigla_uf"
 nome_na_fonte = ["SG_UF"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Sigla da unidade da federação ou código especial (`EX`, `CB`, `MN`, `RE`, `ED`, `ND`, `ZN`)."
 
 [[coluna]]
 nome = "nome_uf"
 nome_na_fonte = ["NO_UF"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de unidade da federação."
 
 [[coluna]]
 nome = "nome_regiao"
 nome_na_fonte = ["NO_REGIAO"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome da região do Brasil."
 
 [[coluna]]
 nome = "codigo_municipio_ibge"
 nome_na_fonte = ["CO_MUN_GEO"]
 tipo = "string"
+limpeza = "aparar"
 chave_cruzamento = true
 descricao = "Código do município (7 dígitos, o mesmo de `co_mun` dos datasets `*-mun`)."
 
@@ -622,18 +719,21 @@ descricao = "Código do município (7 dígitos, o mesmo de `co_mun` dos datasets
 nome = "nome_municipio"
 nome_na_fonte = ["NO_MUN"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de município."
 
 [[coluna]]
 nome = "nome_municipio_capitalizado"
 nome_na_fonte = ["NO_MUN_MIN"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome em minúsculas e com acentos (`min`) de município."
 
 [[coluna]]
 nome = "codigo_via"
 nome_na_fonte = ["CO_VIA"]
 tipo = "string"
+limpeza = "aparar"
 chave_cruzamento = true
 descricao = "Código de via de transporte."
 
@@ -641,12 +741,14 @@ descricao = "Código de via de transporte."
 nome = "nome_via"
 nome_na_fonte = ["NO_VIA"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de via de transporte."
 
 [[coluna]]
 nome = "codigo_urf"
 nome_na_fonte = ["CO_URF"]
 tipo = "string"
+limpeza = "aparar"
 chave_cruzamento = true
 descricao = "Código de URF (Unidade da Receita Federal)."
 
@@ -654,19 +756,22 @@ descricao = "Código de URF (Unidade da Receita Federal)."
 nome = "nome_urf"
 nome_na_fonte = ["NO_URF"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de URF (Unidade da Receita Federal)."
 
 [[coluna]]
 nome = "nome_unidade_estatistica"
 nome_na_fonte = ["NO_UNID"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome de unidade estatística da NCM."
 
 [[coluna]]
 nome = "sigla_unidade_estatistica"
 nome_na_fonte = ["SG_UNID"]
 tipo = "string"
-descricao = "Sigla da unidade estatística (com espaços à direita, como na fonte)."
+limpeza = "aparar"
+descricao = "Sigla da unidade estatística (por exemplo KGL); a fonte a publica preenchida com espaços à direita, que o conversor remove."
 
 [[coluna]]
 nome = "numero_aba"
@@ -679,22 +784,26 @@ descricao = "Número da aba do XLSX descrita nesta linha."
 nome = "nome_tabela"
 nome_na_fonte = ["Nome"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome da tabela auxiliar descrita na linha do índice do XLSX."
 
 [[coluna]]
 nome = "descricao_tabela"
 nome_na_fonte = ["Descrição", "descricao"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Descrição da tabela dada pela fonte."
 
 [[coluna]]
 nome = "nome_arquivo_referencia"
 nome_na_fonte = ["Arquivo Referência", "arquivo_referencia"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome do CSV correspondente na fonte."
 
 [[coluna]]
 nome = "chave_cruzamento_tabela"
 nome_na_fonte = ["Chave de cruzamento", "chave_de_cruzamento"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Coluna(s) que ligam a tabela aos dados."

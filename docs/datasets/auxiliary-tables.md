@@ -200,7 +200,7 @@ Um conjunto de tabelas de referência que o MDIC publica ao lado dos dados de co
 | `codigo_urf` | `CO_URF` | texto | Código de URF (Unidade da Receita Federal). | — | — |
 | `nome_urf` | `NO_URF` | texto | Nome de URF (Unidade da Receita Federal). | — | — |
 | `nome_unidade_estatistica` | `NO_UNID` | texto | Nome de unidade estatística da NCM. | — | — |
-| `sigla_unidade_estatistica` | `SG_UNID` | texto | Sigla da unidade estatística (com espaços à direita, como na fonte). | — | — |
+| `sigla_unidade_estatistica` | `SG_UNID` | texto | Sigla da unidade estatística (por exemplo KGL); a fonte a publica preenchida com espaços à direita, que o conversor remove. | — | — |
 | `numero_aba` | `Número da aba` / `numero_da_aba` | inteiro | Número da aba do XLSX descrita nesta linha. | posição da aba | — |
 | `nome_tabela` | `Nome` | texto | Nome da tabela auxiliar descrita na linha do índice do XLSX. | — | — |
 | `descricao_tabela` | `Descrição` / `descricao` | texto | Descrição da tabela dada pela fonte. | — | — |
@@ -211,7 +211,7 @@ Um conjunto de tabelas de referência que o MDIC publica ao lado dos dados de co
 
 - Dataset `comex/auxiliary-tables`, **sem partição**. Cada tabela vira um Parquet: `<tabela>.parquet` para os CSV e `tabelas-auxiliares__<n>.parquet` para as abas do XLSX (`__1` a `__16` e `__indice`). Não há coluna que diga de qual tabela a linha veio: só o nome_tabela do arquivo.
 - Os nomes e os tipos das colunas vêm do contrato de colunas do fetcher (`contratos/auxiliary-tables.columns.toml`): **um contrato só para as 20 tabelas e as abas do XLSX**, com 110 colunas. Cada Parquet traz as 110 colunas, na ordem do contrato, e só as da sua tabela têm valor: as outras ficam nulas (por exemplo, `pais.parquet` preenche `codigo_pais`, `nome_pais` e quatro outras). Filtre as colunas não nulas antes de usar um Parquet inteiro. Todas são texto, menos `numero_aba` (`int32`, só na aba `indice`). Os CSV são lidos pelo DuckDB em latin-1, separador `;`, com o dialeto fixo (campos entre aspas duplas, aspa dentro do texto escrita `""`). Se o DuckDB recusa o arquivo por causa de aspas fora do padrão (erro de leitura ou de detecção do dialeto), o arquivo é copiado com as aspas reparadas linha a linha e lido de novo, sem perder nenhuma linha. As abas do XLSX são lidas pelo Polars como texto e seguem o mesmo contrato, então um código tem o mesmo tipo (texto) nos dois caminhos.
-- Os espaços à direita não são removidos (`sigla_unidade_estatistica` tem `KGL  `).
+- Os espaços das pontas dos textos são removidos (`limpeza = "aparar"` em todas as colunas de texto do contrato): a fonte preenche `sigla_unidade_estatistica` até a largura da coluna (`KGL  `), e nomes e códigos de algumas tabelas trazem espaço à direita ou à esquerda. Um texto só de espaços vira nulo.
 - Até a versão 2.5.2 o dialeto do CSV era deduzido pelo DuckDB, o que corrompia a tabela `sh` e alterava aspas e apóstrofos de outras tabelas (veja Cuidados de uso).
 
 ## Cuidados de uso

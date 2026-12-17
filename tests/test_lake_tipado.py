@@ -44,6 +44,8 @@ ARROW = {
 }
 # Valor de amostra, em texto como o Comex Stat publica, por tipo do contrato.
 AMOSTRA = {"string": "Abc", "int32": "7", "int64": "5000000000", "float64": "1.5"}
+# Contratos que subiram de versão ao ganhar `limpeza = "aparar"`; os demais seguem em 2.
+VERSAO_DO_CONTRATO = {"auxiliary-tables": 3, "ncm-vigente": 3}
 FORMA_DO_BRUTO = {  # arquivo de cada dataset que não é de comércio
     "auxiliary-tables": "ncm@20261006.csv",
     "validacao": "exp-validacao@20261006.csv",
@@ -114,7 +116,7 @@ def test_contract_is_packaged_and_found_by_importlib_resources(
 
     assert isinstance(contract, DataContract)
     assert contract.dataset_id == dataset_id
-    assert contract.version == 2
+    assert contract.version == VERSAO_DO_CONTRATO.get(dataset_id, 2)
     assert contract.conformado
     assert contract.colunas_extras == "erro"
     assert contrato(dataset_id) is contract  # cached
@@ -203,7 +205,9 @@ def test_dataset_is_converted_with_names_and_types_of_the_contract(
         assert table.column(f.name).null_count == 0, f.name
     meta = {k.decode(): v.decode() for k, v in (schema.metadata or {}).items()}
     assert meta["quantilica.schema_version"] == "2"
-    assert meta["quantilica.contract.version"] == "2"
+    assert meta["quantilica.contract.version"] == str(
+        VERSAO_DO_CONTRATO.get(dataset_id, 2)
+    )
     assert meta["quantilica.contract.id"] == dataset_id
     assert meta["quantilica.contract.sha256"] == contrato(dataset_id).sha256()
     assert "comex-fetcher" in meta["quantilica.converter"]
@@ -211,7 +215,10 @@ def test_dataset_is_converted_with_names_and_types_of_the_contract(
     descriptor = json.loads(
         (lake / SOURCE_ID / dataset_id / "_dataset.json").read_text()
     )
-    assert (descriptor["schema_version"], descriptor["contract_version"]) == (2, 2)
+    assert (descriptor["schema_version"], descriptor["contract_version"]) == (
+        2,
+        VERSAO_DO_CONTRATO.get(dataset_id, 2),
+    )
 
 
 @pytest.mark.parametrize("dataset_id", CSV_DATASETS)
@@ -430,6 +437,74 @@ def test_ncm_vigente_is_typed(tmp_path: Path) -> None:
     assert row["data_inicio_vigencia"] == dt.date(2022, 4, 1)
     assert row["data_fim_vigencia"] == dt.date(9999, 12, 31)
     assert row["descricao_vigencia"].startswith("Vigente em")
+
+
+def test_auxiliary_csv_trims_fixed_width_padding(tmp_path: Path) -> None:
+    pasta = tmp_path / "raw" / "auxiliary-tables"
+    pasta.mkdir(parents=True)
+    (pasta / "unidade@20261006.csv").write_text(
+        '"CO_UNID";"NO_UNID";"SG_UNID"\n'
+        '"10";"QUILOGRAMA LIQUIDO";"KGL  "\n'
+        '"11";"  METRO ";"M   "\n'
+        '"12";"UNIDADE";"   "\n',
+        encoding="latin-1",
+    )
+
+    result = converter.convert(tmp_path / "raw", tmp_path / "lake")
+
+    assert (result.converted, result.errors) == (1, [])
+    [parquet] = _parquets(tmp_path / "lake", "auxiliary-tables")
+    rows = pq.read_table(parquet).to_pylist()
+    por_codigo = {r["codigo_unidade_estatistica"]: r for r in rows}
+    assert por_codigo["10"]["sigla_unidade_estatistica"] == "KGL"
+    assert por_codigo["11"]["nome_unidade_estatistica"] == "METRO"
+    assert por_codigo["11"]["sigla_unidade_estatistica"] == "M"
+    assert por_codigo["12"]["sigla_unidade_estatistica"] is None  # só espaços
+
+
+def test_auxiliary_xlsx_trims_fixed_width_padding(tmp_path: Path) -> None:
+    pasta = tmp_path / "raw" / "auxiliary-tables"
+    pasta.mkdir(parents=True)
+    wb = xlsxwriter.Workbook(str(pasta / "tabelas-auxiliares@20261204.xlsx"))
+    aba = wb.add_worksheet("UNIDADE")
+    aba.write_row(0, 0, ["CO_UNID", "NO_UNID", "SG_UNID"])
+    aba.write_row(1, 0, ["10", "QUILOGRAMA LIQUIDO", "KGL  "])
+    wb.close()
+
+    result = converter.convert(tmp_path / "raw", tmp_path / "lake")
+
+    assert (result.converted, result.errors) == (1, [])
+    [parquet] = _parquets(tmp_path / "lake", "auxiliary-tables")
+    [linha] = pq.read_table(parquet).to_pylist()
+    assert linha["sigla_unidade_estatistica"] == "KGL"
+
+
+def test_ncm_vigente_trims_the_description(tmp_path: Path) -> None:
+    pasta = tmp_path / "raw" / "ncm-vigente"
+    pasta.mkdir(parents=True)
+    payload = {
+        "Data_Ultima_Atualizacao_NCM": "Vigente em 04/11/2026",
+        "Ato": "Resolução Gecex nº 926/2026",
+        "Nomenclaturas": [
+            {
+                "Codigo": "0101.21.00",
+                "Descricao": "Reprodutores de raça pura  ",
+                "Data_Inicio": "01/04/2022",
+                "Data_Fim": "31/12/9999",
+                "Tipo_Ato_Ini": "Res Gecex",
+                "Numero_Ato_Ini": "272",
+                "Ano_Ato_Ini": "2021",
+            }
+        ],
+    }
+    (pasta / "ncm-vigente@20261104.json").write_text(json.dumps(payload))
+
+    result = converter.convert(tmp_path / "raw", tmp_path / "lake")
+
+    assert (result.converted, result.errors) == (1, [])
+    [parquet] = _parquets(tmp_path / "lake", "ncm-vigente")
+    [linha] = pq.read_table(parquet).to_pylist()
+    assert linha["descricao_ncm"] == "Reprodutores de raça pura"
 
 
 # --- failures ----
