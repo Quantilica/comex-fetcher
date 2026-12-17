@@ -9,7 +9,18 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- **Contrato de colunas por dataset** (`src/comex_fetcher/contratos/<dataset_id>.columns.toml`, empacotado com o fetcher e lido por `comex_fetcher.lake.contrato()`): nomes descritivos em português, nome na fonte, tipo, formato, sentinelas, descrição e unidade de cada coluna dos 10 datasets. A tabela Variáveis e os esquemas de referência das páginas em `docs/datasets/` passam a derivar dele.
 - Teste da saída do `convert` sem o extra `analysis` e do catálogo (`GROUPS` e `list_datasets`, sem rede).
+
+### Alterado
+
+- **BREAKING (para quem lê o lake): o Parquet passa a ser tipado e os nomes das colunas mudam** (`contract_version` 2, `quantilica.schema_version` 2). Prefixos crípticos viram nomes por extenso: `co_ncm` → `codigo_ncm`, `co_pais` → `codigo_pais`, `co_unid` → `codigo_unidade_estatistica`, `co_via` → `codigo_via`, `co_urf` → `codigo_urf`, `sg_uf_ncm`, `sg_uf_mun` e `sg_uf` → `sigla_uf`, `sh4` → `codigo_sh4`, `co_nbm` → `codigo_nbm`, `co_mun` → `codigo_municipio_ibge`, `co_mes` → `mes`, `qt_estat` → `quantidade_estatistica`, `kg_liquido` → `peso_liquido_kg`, `vl_fob` → `valor_fob_usd`, `vl_frete` → `valor_frete_usd`, `vl_seguro` → `valor_seguro_usd`. Em `validacao`, `arquivo` → `nome_arquivo`, `numero_linhas` → `quantidade_linhas` e as somas ganham o prefixo `soma_`. Em `auxiliary-tables`, `co_*` → `codigo_*`, `no_*` → `nome_*` (`_ing` → `_ingles`, `_esp` → `_espanhol`, `_por` sai) e `sg_*` → `sigla_*`. Em `ncm-vigente`, `codigo` → `codigo_formatado`, `descricao` → `descricao_ncm`, `data_inicio` e `data_fim` → `data_inicio_vigencia` e `data_fim_vigencia`, `vigente_em` → `descricao_vigencia`, `ato` → `descricao_ato`, `nivel_digitos` → `quantidade_digitos`.
+- Os tipos deixam de ser todos texto: `mes` é `int32`; `peso_liquido_kg`, `valor_fob_usd`, `quantidade_estatistica`, `valor_frete_usd`, `valor_seguro_usd` e os totais de `validacao` são `int64` (a fonte só publica inteiros); em `repetro`, as medidas são `float64` e `ano` e `mes` são `int32` (antes `int64` e, nas medidas, `int64` ou `double` por arquivo); códigos continuam texto. A coluna `co_ano` dos dados de comércio, igual à partição `ano`, deixa de ser gravada. Um lake gerado por versões anteriores precisa ser reconstruído (`convert --force` não basta: misturaria colunas antigas e novas).
+- Uma coluna do arquivo da fonte que o contrato não declara faz a conversão do arquivo falhar, com o nome da coluna na mensagem; antes ela era gravada como texto. O cabeçalho `SG_UF_NBM` das séries NBM é aceito como sinônimo de `SG_UF`.
+- `auxiliary-tables` tem um contrato só para as 20 tabelas e as abas do XLSX: cada Parquet traz as 110 colunas, e só as da própria tabela têm valor.
+- XLSX e JSON são lidos como texto e os tipos vêm do contrato: saem `_retype_sheet` e a lista `CODE_COLUMNS` (que convertia por aba o que cabia em inteiro ou decimal).
+- A mensagem de erro de conversão de um arquivo passa a ter o texto completo do erro do motor, em uma linha, para que a coluna que falhou apareça.
+- O extra `analysis` passa a depender de um `quantilica-analytics` (e de um `quantilica-core`) com contrato de colunas tipado (`DataContract.from_toml`, `SCHEMA_VERSION`); os pisos de versão são fixados na release.
 
 ## [2.8.2] - 2026-12-04
 

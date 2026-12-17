@@ -1,55 +1,55 @@
 {
   "fonte": "comex",
   "dataset": "validacao",
-  "gerado_em": "2026-11-10T13:58:58+00:00",
+  "gerado_em": "2026-12-17T16:06:51+00:00",
   "particoes": [],
   "colunas": [
     {
-      "nome": "arquivo",
+      "nome": "nome_arquivo",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "co_ano",
+      "nome": "ano",
       "tipos": [
-        "string"
+        "int32"
       ]
     },
     {
-      "nome": "kg_liquido",
+      "nome": "soma_quantidade_estatistica",
       "tipos": [
-        "string"
+        "int64"
       ]
     },
     {
-      "nome": "vl_fob",
+      "nome": "soma_peso_liquido_kg",
       "tipos": [
-        "string"
+        "int64"
       ]
     },
     {
-      "nome": "numero_linhas",
+      "nome": "soma_valor_fob_usd",
       "tipos": [
-        "string"
+        "int64"
       ]
     },
     {
-      "nome": "qt_estat",
+      "nome": "soma_valor_frete_usd",
       "tipos": [
-        "string"
+        "int64"
       ]
     },
     {
-      "nome": "vl_frete",
+      "nome": "soma_valor_seguro_usd",
       "tipos": [
-        "string"
+        "int64"
       ]
     },
     {
-      "nome": "vl_seguro",
+      "nome": "quantidade_linhas",
       "tipos": [
-        "string"
+        "int64"
       ]
     }
   ],

@@ -39,6 +39,6 @@ Página da fonte: https://www.gov.br/mdic/pt-br/assuntos/comercio-exterior/estat
 | 1997-01 | A classificação passa da NBM para a NCM | `exp`, `imp` e as séries NBM |
 | 2025-06 | O MDIC descontinua os arquivos únicos (`*_COMPLETA.zip`) | coleta |
 
-- Todas as medidas e códigos vêm do CSV como texto: as colunas de dados de comércio são `VARCHAR` no lake. Converta antes de somar.
+- O lake grava o Parquet **tipado**, com nomes descritivos em português, definidos pelo contrato de colunas de cada dataset: códigos (`codigo_ncm`, `codigo_pais`, `codigo_municipio_ibge`...) como texto, com os zeros à esquerda; `mes` como `int32`; as medidas dos dados de comércio (`peso_liquido_kg`, `valor_fob_usd`, `quantidade_estatistica`) como `int64`, porque a fonte só publica números inteiros (em REPETRO, `float64`: a planilha traz casas decimais). Não é preciso converter antes de somar. A tabela Variáveis de cada página lista o nome na fonte, o tipo, a descrição e a unidade de cada coluna.
 - A página do MDIC e a licença: o rodapé do site declara Creative Commons Atribuição-SemDerivações 3.0 Não Adaptada (CC BY-ND 3.0) para o conteúdo do site, e a página dos dados não traz licença própria. Cite a fonte e não redistribua versões modificadas sem confirmar com o MDIC.
 - Os dados são agregados por operação; não há dado pessoal nos arquivos.

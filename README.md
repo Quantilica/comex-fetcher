@@ -131,6 +131,17 @@ print(result.converted, result.skipped, result.errors)
 | `auxiliary` | Tabelas auxiliares (20 CSVs) | `ncm`, `sh`, `cuci`, `cgce`, `isic`, `siit`, `fat_agreg`, `unidade`, `ppi`, `ppe`, `grupo`, `pais`, `pais_bloco`, `uf`, `uf_mun`, `via`, `urf`, `isic_cuci`, `nbm`, `nbm_ncm` |
 | `other` | Outras tabelas | `ncm-vigente`, `tabelas-auxiliares` |
 
+### Parquet tipado e contrato de colunas
+
+O Parquet do lake é **tipado** e tem nomes descritivos em português (`CO_NCM` → `codigo_ncm`, `CO_PAIS` → `codigo_pais`, `SG_UF_NCM` → `sigla_uf`, `KG_LIQUIDO` → `peso_liquido_kg`, `VL_FOB` → `valor_fob_usd`). Códigos (NCM, SH4, país, município, URF, via) ficam como texto, com os zeros à esquerda; `CO_MES` vira `mes` (`int32`); as medidas dos dados de comércio viram `int64` (a fonte só publica inteiros: dólares e quilogramas); `CO_ANO` é a partição `ano` e não é gravada no arquivo. Na REPETRO as medidas são `float64` (a planilha de exportação traz casas decimais).
+
+Cada dataset tem um contrato de colunas, um arquivo `contratos/<dataset_id>.columns.toml` empacotado com o fetcher. Ele é a fonte única de nomes e tipos: diz o nome da coluna no lake, o nome na fonte, o tipo, o formato da data, as sentinelas que viram nulo e a descrição e a unidade que alimentam a documentação. O conversor o lê por `comex_fetcher.lake.contrato(dataset_id)`; o rodapé do arquivo registra `quantilica.schema_version`, `quantilica.contract.version` e a contagem de valores que viraram nulo por falha de conversão (`quantilica.cast_nulls`).
+
+- Uma coluna nova no arquivo da fonte **faz a conversão do arquivo falhar**, com o nome da coluna na mensagem: declare-a no contrato (e suba `contract_version`) antes de reconverter.
+- Um valor que não converte para o tipo derruba o arquivo quando passa de 0,1% das linhas; abaixo disso vira nulo e é contado no rodapé.
+- `auxiliary-tables` tem um contrato só para as 20 tabelas e as abas do XLSX: cada Parquet traz as 110 colunas, e só as da própria tabela têm valor.
+- Mudar o contrato (versão ou conteúdo) faz o próximo `convert` reconverter os arquivos, sem `--force`.
+
 ## Documentação dos dados
 
 O que cada dataset contém, de onde vem, como chega ao lake e os cuidados de uso: [docs/README.md](docs/README.md).

@@ -1,51 +1,45 @@
 {
   "fonte": "comex",
   "dataset": "exp-nbm",
-  "gerado_em": "2026-11-10T13:58:58+00:00",
+  "gerado_em": "2026-12-17T16:06:51+00:00",
   "particoes": [
     "ano"
   ],
   "colunas": [
     {
-      "nome": "co_ano",
+      "nome": "mes",
+      "tipos": [
+        "int32"
+      ]
+    },
+    {
+      "nome": "codigo_nbm",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "co_mes",
+      "nome": "codigo_pais",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "co_nbm",
+      "nome": "sigla_uf",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "co_pais",
+      "nome": "peso_liquido_kg",
       "tipos": [
-        "string"
+        "int64"
       ]
     },
     {
-      "nome": "sg_uf",
+      "nome": "valor_fob_usd",
       "tipos": [
-        "string"
-      ]
-    },
-    {
-      "nome": "kg_liquido",
-      "tipos": [
-        "string"
-      ]
-    },
-    {
-      "nome": "vl_fob",
-      "tipos": [
-        "string"
+        "int64"
       ]
     }
   ],

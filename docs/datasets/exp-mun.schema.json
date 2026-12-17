@@ -1,57 +1,51 @@
 {
   "fonte": "comex",
   "dataset": "exp-mun",
-  "gerado_em": "2026-11-10T13:58:58+00:00",
+  "gerado_em": "2026-12-17T16:06:51+00:00",
   "particoes": [
     "ano"
   ],
   "colunas": [
     {
-      "nome": "co_ano",
+      "nome": "mes",
+      "tipos": [
+        "int32"
+      ]
+    },
+    {
+      "nome": "codigo_sh4",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "co_mes",
+      "nome": "codigo_pais",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "sh4",
+      "nome": "sigla_uf",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "co_pais",
+      "nome": "codigo_municipio_ibge",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "sg_uf_mun",
+      "nome": "peso_liquido_kg",
       "tipos": [
-        "string"
+        "int64"
       ]
     },
     {
-      "nome": "co_mun",
+      "nome": "valor_fob_usd",
       "tipos": [
-        "string"
-      ]
-    },
-    {
-      "nome": "kg_liquido",
-      "tipos": [
-        "string"
-      ]
-    },
-    {
-      "nome": "vl_fob",
-      "tipos": [
-        "string"
+        "int64"
       ]
     }
   ],

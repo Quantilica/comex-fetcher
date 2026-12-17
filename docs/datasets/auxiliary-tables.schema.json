@@ -1,760 +1,667 @@
 {
   "fonte": "comex",
   "dataset": "auxiliary-tables",
-  "gerado_em": "2026-11-10T14:47:59+00:00",
+  "gerado_em": "2026-12-17T16:06:51+00:00",
   "particoes": [],
   "colunas": [
     {
-      "nome": "co_cgce_n3",
+      "nome": "codigo_cgce_n3",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_cgce_n3",
+      "nome": "nome_cgce_n3",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_cgce_n3_ing",
+      "nome": "nome_cgce_n3_ingles",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_cgce_n3_esp",
+      "nome": "nome_cgce_n3_espanhol",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "co_cgce_n2",
+      "nome": "codigo_cgce_n2",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_cgce_n2",
+      "nome": "nome_cgce_n2",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_cgce_n2_ing",
+      "nome": "nome_cgce_n2_ingles",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_cgce_n2_esp",
+      "nome": "nome_cgce_n2_espanhol",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "co_cgce_n1",
+      "nome": "codigo_cgce_n1",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_cgce_n1",
+      "nome": "nome_cgce_n1",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_cgce_n1_ing",
+      "nome": "nome_cgce_n1_ingles",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_cgce_n1_esp",
+      "nome": "nome_cgce_n1_espanhol",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "co_cuci_item",
+      "nome": "codigo_cuci_item",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_cuci_item",
+      "nome": "nome_cuci_item",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "co_cuci_sub",
+      "nome": "codigo_cuci_sub",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_cuci_sub",
+      "nome": "nome_cuci_sub",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "co_cuci_grupo",
+      "nome": "codigo_cuci_grupo",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_cuci_grupo",
+      "nome": "nome_cuci_grupo",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "co_cuci_divisao",
+      "nome": "codigo_cuci_divisao",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_cuci_divisao",
+      "nome": "nome_cuci_divisao",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "co_cuci_sec",
+      "nome": "codigo_cuci_secao",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_cuci_sec",
+      "nome": "nome_cuci_secao",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "co_fat_agreg",
+      "nome": "codigo_fator_agregado",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_fat_agreg",
+      "nome": "nome_fator_agregado",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_fat_agreg_gp",
+      "nome": "nome_grupo_fator_agregado",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "co_exp_subset",
+      "nome": "codigo_subsetor_exportacao",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "no_exp_subset_por",
+      "nome": "nome_subsetor_exportacao",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "no_exp_subset_esp",
+      "nome": "nome_subsetor_exportacao_espanhol",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "no_exp_subset_ing",
+      "nome": "nome_subsetor_exportacao_ingles",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "co_exp_set",
+      "nome": "codigo_setor_exportacao",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "no_exp_set",
+      "nome": "nome_setor_exportacao",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "no_exp_set_esp",
+      "nome": "nome_setor_exportacao_espanhol",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "no_exp_set_ing",
+      "nome": "nome_setor_exportacao_ingles",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "co_isic_classe",
+      "nome": "codigo_isic_classe",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_isic_classe",
+      "nome": "nome_isic_classe",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_isic_classe_ing",
+      "nome": "nome_isic_classe_ingles",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_isic_classe_esp",
+      "nome": "nome_isic_classe_espanhol",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "co_isic_grupo",
+      "nome": "codigo_isic_grupo",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_isic_grupo",
+      "nome": "nome_isic_grupo",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_isic_grupo_ing",
+      "nome": "nome_isic_grupo_ingles",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_isic_grupo_esp",
+      "nome": "nome_isic_grupo_espanhol",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "co_isic_divisao",
+      "nome": "codigo_isic_divisao",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_isic_divisao",
+      "nome": "nome_isic_divisao",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_isic_divisao_ing",
+      "nome": "nome_isic_divisao_ingles",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_isic_divisao_esp",
+      "nome": "nome_isic_divisao_espanhol",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "co_isic_secao",
+      "nome": "codigo_isic_secao",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_isic_secao",
+      "nome": "nome_isic_secao",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_isic_secao_ing",
+      "nome": "nome_isic_secao_ingles",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_isic_secao_esp",
+      "nome": "nome_isic_secao_espanhol",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "co_nbm",
+      "nome": "codigo_nbm",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "no_nbm",
+      "nome": "nome_nbm",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "co_ncm",
+      "nome": "codigo_ncm",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "co_unid",
+      "nome": "codigo_unidade_estatistica",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "co_sh6",
+      "nome": "codigo_sh6",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "co_ppe",
+      "nome": "codigo_ppe",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "co_ppi",
+      "nome": "codigo_ppi",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "co_siit",
+      "nome": "codigo_siit",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_ncm_por",
+      "nome": "nome_ncm",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_ncm_esp",
+      "nome": "nome_ncm_espanhol",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "no_ncm_ing",
+      "nome": "nome_ncm_ingles",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "co_pais",
+      "nome": "codigo_pais",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "co_pais_ison3",
+      "nome": "codigo_pais_iso_numerico",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "co_pais_isoa3",
+      "nome": "codigo_pais_iso_alfa3",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_pais",
+      "nome": "nome_pais",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_pais_ing",
+      "nome": "nome_pais_ingles",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_pais_esp",
+      "nome": "nome_pais_espanhol",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "co_bloco",
+      "nome": "codigo_bloco_economico",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_bloco",
+      "nome": "nome_bloco_economico",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_bloco_ing",
+      "nome": "nome_bloco_economico_ingles",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_bloco_esp",
+      "nome": "nome_bloco_economico_espanhol",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_ppe",
+      "nome": "nome_ppe",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_ppe_min",
+      "nome": "nome_ppe_capitalizado",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_ppe_ing",
+      "nome": "nome_ppe_ingles",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_ppi",
+      "nome": "nome_ppi",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_ppi_min",
+      "nome": "nome_ppi_capitalizado",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_ppi_ing",
+      "nome": "nome_ppi_ingles",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_sh6_por",
+      "nome": "nome_sh6",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_sh6_esp",
+      "nome": "nome_sh6_espanhol",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_sh6_ing",
+      "nome": "nome_sh6_ingles",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "co_sh4",
+      "nome": "codigo_sh4",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_sh4_por",
+      "nome": "nome_sh4",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_sh4_esp",
+      "nome": "nome_sh4_espanhol",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_sh4_ing",
+      "nome": "nome_sh4_ingles",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "co_sh2",
+      "nome": "codigo_sh2",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_sh2_por",
+      "nome": "nome_sh2",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_sh2_esp",
+      "nome": "nome_sh2_espanhol",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_sh2_ing",
+      "nome": "nome_sh2_ingles",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "co_ncm_secrom",
+      "nome": "codigo_secao_sh",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_sec_por",
+      "nome": "nome_secao_sh",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_sec_esp",
+      "nome": "nome_secao_sh_espanhol",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_sec_ing",
+      "nome": "nome_secao_sh_ingles",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_siit",
+      "nome": "nome_siit",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "co_uf",
+      "nome": "codigo_uf",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "sg_uf",
+      "nome": "sigla_uf",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_uf",
+      "nome": "nome_uf",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_regiao",
+      "nome": "nome_regiao",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "co_mun_geo",
+      "nome": "codigo_municipio_ibge",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_mun",
+      "nome": "nome_municipio",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_mun_min",
+      "nome": "nome_municipio_capitalizado",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "co_via",
+      "nome": "codigo_via",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_via",
+      "nome": "nome_via",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "co_urf",
+      "nome": "codigo_urf",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_urf",
+      "nome": "nome_urf",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "no_unid",
+      "nome": "nome_unidade_estatistica",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "sg_unid",
+      "nome": "sigla_unidade_estatistica",
       "tipos": [
-        "large_string",
         "string"
       ]
     },
     {
-      "nome": "numero_da_aba",
+      "nome": "numero_aba",
       "tipos": [
-        "int64"
+        "int32"
       ]
     },
     {
-      "nome": "nome",
+      "nome": "nome_tabela",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
-      "nome": "descricao",
+      "nome": "descricao_tabela",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
-      "nome": "arquivo_referencia",
+      "nome": "nome_arquivo_referencia",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
-      "nome": "chave_de_cruzamento",
+      "nome": "chave_cruzamento_tabela",
       "tipos": [
-        "large_string"
+        "string"
       ]
     }
   ],

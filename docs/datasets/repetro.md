@@ -12,11 +12,11 @@ dataset:
   unidade: "exportação (ou importação) REPETRO de uma NCM, num mês, para um país (linha agregada)"
   granularidade: {espacial: "país", temporal: "mês"}
   formato_bruto: "planilha XLSX (`exp_repetro.xlsx`, `imp_repetro.xlsx`), uma aba (`Sheet 1`) com cabeçalho na primeira linha"
-  lake: {estado: convertido, particoes: [], chave: [co_ano, co_mes, co_ncm, co_pais], colunas: 7}
+  lake: {estado: convertido, particoes: [], chave: [ano, mes, codigo_ncm, codigo_pais], colunas: 7}
   unidades_de_medida:
-    vl_fob: "US$ FOB (a fonte não detalha; coluna de mesmo nome dos dados principais)"
-    kg_liquido: "quilograma líquido (kg)"
-    qt_estat: "quantidade estatística (unidade da NCM)"
+    valor_fob_usd: "US$ FOB (a fonte não detalha; coluna de mesmo nome dos dados principais)"
+    peso_liquido_kg: "quilograma líquido (kg)"
+    quantidade_estatistica: "quantidade estatística (unidade da NCM)"
   dados_pessoais: nenhum
   eras: []
   revisado_em: 2026-11-10
@@ -46,9 +46,9 @@ Segundo o MDIC, é a "série histórica dos dados REPETRO que fizeram parte da c
 | Formato bruto | planilha XLSX (`exp_repetro.xlsx`, `imp_repetro.xlsx`), uma aba (`Sheet 1`) com cabeçalho na primeira linha |
 | Estado no lake | convertido |
 | Partições | — |
-| Chave | `co_ano`, `co_mes`, `co_ncm`, `co_pais` |
+| Chave | `ano`, `mes`, `codigo_ncm`, `codigo_pais` |
 | Colunas | 7 |
-| Unidades de medida | `vl_fob`: US$ FOB (a fonte não detalha; coluna de mesmo nome dos dados principais); `kg_liquido`: quilograma líquido (kg); `qt_estat`: quantidade estatística (unidade da NCM) |
+| Unidades de medida | `valor_fob_usd`: US$ FOB (a fonte não detalha; coluna de mesmo nome dos dados principais); `peso_liquido_kg`: quilograma líquido (kg); `quantidade_estatistica`: quantidade estatística (unidade da NCM) |
 | Dados pessoais | nenhum |
 | Eras | nenhuma |
 | Revisado em | 2026-11-10 |
@@ -69,24 +69,24 @@ Segundo o MDIC, é a "série histórica dos dados REPETRO que fizeram parte da c
 
 | Coluna no lake | Na fonte | Tipo | Descrição | Unidade / códigos | Período |
 |---|---|---|---|---|---|
-| `co_ano` | `CO_ANO` | inteiro | Ano de referência (nome do campo; a fonte não descreve) | AAAA | todo |
-| `co_mes` | `CO_MES` | inteiro | Mês de referência (nome do campo; a fonte não descreve) | 1 a 12 | todo |
-| `co_ncm` | `CO_NCM` | texto | Código da mercadoria na NCM | 8 dígitos; tabela `ncm` | todo |
-| `co_pais` | `CO_PAIS` | texto | Código do país (destino na exportação, origem na importação, por analogia com os dados principais; a fonte não descreve) | 3 dígitos; tabela `pais` | todo |
-| `vl_fob` | `VL_FOB` | decimal (exportação) / inteiro (importação) | Valor FOB | US$ (por analogia com os dados principais; a fonte não informa) | todo |
-| `kg_liquido` | `KG_LIQUIDO` | decimal (exportação) / inteiro (importação) | Peso líquido | quilograma | todo |
-| `qt_estat` | `QT_ESTAT` | decimal (exportação) / inteiro (importação) | Quantidade estatística | unidade estatística da NCM (a planilha não traz `co_unid`) | todo |
+| `ano` | `CO_ANO` | inteiro | Ano de referência. | — | — |
+| `mes` | `CO_MES` | inteiro | Mês de referência (1 a 12). | — | — |
+| `codigo_ncm` | `CO_NCM` | texto | Código da mercadoria na NCM, com 8 dígitos; liga à tabela auxiliar `ncm`. | — | — |
+| `codigo_pais` | `CO_PAIS` | texto | Código do país (destino na exportação, origem na importação, por analogia com os dados principais; a fonte não descreve), com 3 dígitos. | — | — |
+| `valor_fob_usd` | `VL_FOB` | número | Valor FOB, em dólares (por analogia com os dados principais; a fonte não informa a moeda). Na exportação a planilha traz ruído de ponto flutuante (`39253297.770000003`), por isso a coluna é `float64`. | US$ (não confirmado pela fonte) | — |
+| `peso_liquido_kg` | `KG_LIQUIDO` | número | Peso líquido, em quilogramas; na exportação a planilha traz casas decimais. | kg | — |
+| `quantidade_estatistica` | `QT_ESTAT` | número | Quantidade estatística, na unidade estatística da NCM (a planilha não traz o código da unidade); na exportação a planilha traz casas decimais. | unidade estatística da NCM | — |
 
 ## No lake
 
 - Dataset `comex/repetro`, sem partição; um Parquet por planilha (`exp-repetro__sheet_1.parquet`, `imp-repetro__sheet_1.parquet`), com a aba normalizada no nome. As duas direções ficam no mesmo dataset, **sem coluna que diga se a linha é exportação ou importação**: só o nome do arquivo.
-- As células são lidas como texto e tipadas depois: `co_ncm` e `co_pais` ficam texto; as demais viram inteiro ou decimal quando todos os valores convertem. Por isso `vl_fob`, `kg_liquido` e `qt_estat` são decimais na exportação (214, 101 e 81 linhas têm fração) e inteiros na importação.
+- As células são lidas como texto e o contrato de colunas (`contratos/repetro.columns.toml`) dá os tipos: `ano` e `mes` são `int32`, `codigo_ncm` e `codigo_pais` são texto e as três medidas são `float64` nos dois arquivos, porque a planilha de exportação traz casas decimais e ruído de ponto flutuante (por exemplo `39253297.770000003`); a de importação só traz inteiros.
 
 ## Cuidados de uso
 
 - **Não faz parte de `exp`/`imp`.** A série foi destacada da balança; não some com os datasets principais nem os use para fechar totais.
 - **Direção só pelo nome do arquivo.** Ao ler `lake/comex/repetro/*.parquet` junto, as linhas de exportação e importação ficam indistinguíveis; leia cada arquivo e marque a direção.
-- **Tipos diferentes por arquivo.** As três medidas são `double` na exportação e `int64` na importação. Converta para um tipo comum antes de unir.
+- **Mesmo tipo nos dois arquivos.** As três medidas são `float64` na exportação e na importação (antes eram `double` e `int64`). Elas não são exatas: o ruído de ponto flutuante da planilha não é removido.
 - **Não é o universo do regime.** A própria fonte diz que cobre só as exportações fictas e as nacionalizações de origem Brasil.
 - **Lacunas.** A exportação não tem linhas em 2025; a importação tem poucas linhas em 2024-2026 (11, 9 e 3).
 - **Moeda e unidade não declaradas.** A fonte não documenta as colunas; moeda e unidade foram deduzidas do nome.
@@ -100,9 +100,9 @@ import polars as pl
 
 exp = pl.read_parquet("lake/comex/repetro/exp-repetro__sheet_1.parquet")
 por_ano = (
-    exp.group_by("co_ano")
-    .agg((pl.col("vl_fob").sum() / 1e6).alias("milhoes_usd"))
-    .sort("co_ano")
+    exp.group_by("ano")
+    .agg((pl.col("valor_fob_usd").sum() / 1e6).alias("milhoes_usd"))
+    .sort("ano")
 )
 ```
 

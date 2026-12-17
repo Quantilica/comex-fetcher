@@ -1,75 +1,69 @@
 {
   "fonte": "comex",
   "dataset": "exp",
-  "gerado_em": "2026-11-10T13:58:58+00:00",
+  "gerado_em": "2026-12-17T16:06:51+00:00",
   "particoes": [
     "ano"
   ],
   "colunas": [
     {
-      "nome": "co_ano",
+      "nome": "mes",
+      "tipos": [
+        "int32"
+      ]
+    },
+    {
+      "nome": "codigo_ncm",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "co_mes",
+      "nome": "codigo_unidade_estatistica",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "co_ncm",
+      "nome": "codigo_pais",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "co_unid",
+      "nome": "sigla_uf",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "co_pais",
+      "nome": "codigo_via",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "sg_uf_ncm",
+      "nome": "codigo_urf",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "co_via",
+      "nome": "quantidade_estatistica",
       "tipos": [
-        "string"
+        "int64"
       ]
     },
     {
-      "nome": "co_urf",
+      "nome": "peso_liquido_kg",
       "tipos": [
-        "string"
+        "int64"
       ]
     },
     {
-      "nome": "qt_estat",
+      "nome": "valor_fob_usd",
       "tipos": [
-        "string"
-      ]
-    },
-    {
-      "nome": "kg_liquido",
-      "tipos": [
-        "string"
-      ]
-    },
-    {
-      "nome": "vl_fob",
-      "tipos": [
-        "string"
+        "int64"
       ]
     }
   ],

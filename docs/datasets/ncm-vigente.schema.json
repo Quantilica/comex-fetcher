@@ -1,73 +1,73 @@
 {
   "fonte": "comex",
   "dataset": "ncm-vigente",
-  "gerado_em": "2026-11-10T13:58:58+00:00",
+  "gerado_em": "2026-12-17T16:06:51+00:00",
   "particoes": [],
   "colunas": [
     {
-      "nome": "codigo",
+      "nome": "codigo_formatado",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
       "nome": "codigo_ncm",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
-      "nome": "descricao",
+      "nome": "descricao_ncm",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
-      "nome": "data_inicio",
-      "tipos": [
-        "date32[day]"
-      ]
-    },
-    {
-      "nome": "data_fim",
+      "nome": "data_inicio_vigencia",
       "tipos": [
         "date32[day]"
       ]
     },
     {
-      "nome": "tipo_ato_ini",
+      "nome": "data_fim_vigencia",
       "tipos": [
-        "large_string"
+        "date32[day]"
       ]
     },
     {
-      "nome": "numero_ato_ini",
+      "nome": "tipo_ato_inicial",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
-      "nome": "ano_ato_ini",
+      "nome": "numero_ato_inicial",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
-      "nome": "nivel_digitos",
+      "nome": "ano_ato_inicial",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "quantidade_digitos",
       "tipos": [
         "int32"
       ]
     },
     {
-      "nome": "vigente_em",
+      "nome": "descricao_vigencia",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
-      "nome": "ato",
+      "nome": "descricao_ato",
       "tipos": [
-        "large_string"
+        "string"
       ]
     }
   ],

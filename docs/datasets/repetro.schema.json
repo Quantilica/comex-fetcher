@@ -1,52 +1,49 @@
 {
   "fonte": "comex",
   "dataset": "repetro",
-  "gerado_em": "2026-11-10T13:58:58+00:00",
+  "gerado_em": "2026-12-17T16:06:51+00:00",
   "particoes": [],
   "colunas": [
     {
-      "nome": "co_ano",
+      "nome": "ano",
       "tipos": [
-        "int64"
+        "int32"
       ]
     },
     {
-      "nome": "co_mes",
+      "nome": "mes",
       "tipos": [
-        "int64"
+        "int32"
       ]
     },
     {
-      "nome": "co_ncm",
+      "nome": "codigo_ncm",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
-      "nome": "co_pais",
+      "nome": "codigo_pais",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
-      "nome": "vl_fob",
+      "nome": "valor_fob_usd",
       "tipos": [
-        "double",
-        "int64"
+        "double"
       ]
     },
     {
-      "nome": "kg_liquido",
+      "nome": "peso_liquido_kg",
       "tipos": [
-        "double",
-        "int64"
+        "double"
       ]
     },
     {
-      "nome": "qt_estat",
+      "nome": "quantidade_estatistica",
       "tipos": [
-        "double",
-        "int64"
+        "double"
       ]
     }
   ],

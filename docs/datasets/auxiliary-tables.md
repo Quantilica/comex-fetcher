@@ -14,19 +14,7 @@ dataset:
   formato_bruto: "CSV (um por tabela) separado por ponto e vírgula, com campos entre aspas, em latin-1, mais uma planilha `TABELAS_AUXILIARES.xlsx` que reúne as tabelas em abas"
   lake: {estado: convertido, particoes: [], chave: [], colunas: 110}
   unidades_de_medida:
-    co_cuci_sub: "código (texto)"
-    co_cgce_n3: "código (texto)"
-    co_cgce_n2: "código (texto)"
-    co_cgce_n1: "código (texto)"
-    co_cuci_divisao: "código (texto)"
-    co_cuci_sec: "código (texto)"
-    co_isic_grupo: "código (texto)"
-    co_isic_divisao: "código (texto)"
-    co_siit: "código (texto)"
-    co_pais_ison3: "código ISO numérico (texto)"
-    co_bloco: "código (texto)"
-    co_mun_geo: "código de município (texto)"
-    numero_da_aba: "ordinal da aba"
+    numero_aba: "ordinal da aba"
   dados_pessoais: nenhum
   eras: []
   revisado_em: 2026-11-10
@@ -58,7 +46,7 @@ Um conjunto de tabelas de referência que o MDIC publica ao lado dos dados de co
 | Partições | — |
 | Chave | — |
 | Colunas | 110 |
-| Unidades de medida | `co_cuci_sub`: código (texto); `co_cgce_n3`: código (texto); `co_cgce_n2`: código (texto); `co_cgce_n1`: código (texto); `co_cuci_divisao`: código (texto); `co_cuci_sec`: código (texto); `co_isic_grupo`: código (texto); `co_isic_divisao`: código (texto); `co_siit`: código (texto); `co_pais_ison3`: código ISO numérico (texto); `co_bloco`: código (texto); `co_mun_geo`: código de município (texto); `numero_da_aba`: ordinal da aba |
+| Unidades de medida | `codigo_cuci_sub`: código (texto); `codigo_cgce_n3`: código (texto); `codigo_cgce_n2`: código (texto); `codigo_cgce_n1`: código (texto); `codigo_cuci_divisao`: código (texto); `codigo_cuci_secao`: código (texto); `codigo_isic_grupo`: código (texto); `codigo_isic_divisao`: código (texto); `codigo_siit`: código (texto); `codigo_pais_iso_numerico`: código ISO numérico (texto); `codigo_bloco_economico`: código (texto); `codigo_municipio_ibge`: código de município (texto); `numero_da_aba`: ordinal da aba |
 | Dados pessoais | nenhum |
 | Eras | nenhuma |
 | Revisado em | 2026-11-10 |
@@ -66,7 +54,7 @@ Um conjunto de tabelas de referência que o MDIC publica ao lado dos dados de co
 
 ## Origem e coleta
 
-- O fetcher baixa cada tabela em CSV de `https://balanca.mdic.gov.br/balanca/bd/tabelas/` e a planilha `TABELAS_AUXILIARES.xlsx`. No bruto, o nome recebe o sufixo de data de última modificação: `pais@20261006.csv`, `urf@20260806.csv`, `nbm@20190903.csv`, `tabelas-auxiliares@20261006.xlsx`.
+- O fetcher baixa cada tabela em CSV de `https://balanca.mdic.gov.br/balanca/bd/tabelas/` e a planilha `TABELAS_AUXILIARES.xlsx`. No bruto, o nome_tabela recebe o sufixo de data de última modificação: `pais@20261006.csv`, `urf@20260806.csv`, `nbm@20190903.csv`, `tabelas-auxiliares@20261006.xlsx`.
 - Versões no bruto conferidas em 2026-11-09: 20 CSV mais a planilha. As tabelas `nbm` e `nbm_ncm` têm sufixo 20190903; `urf` e `via`, 20260806; as demais, 20261006.
 - O fetcher confere a primeira linha útil dos CSV (descarta o `206` com código PHP que a fonte devolve para arquivo inexistente). Não baixa o calendário nem as correlações das classificações antigas.
 
@@ -97,7 +85,7 @@ Um conjunto de tabelas de referência que o MDIC publica ao lado dos dados de co
 | `nbm` | NBM. 1989 a 1996 | 13.628 |
 | `nbm_ncm` | Conversão NBM para NCM | 13.628 |
 
-- Na planilha, as abas 1 a 9 e 16 são **correlações por NCM**: cada linha é uma NCM com as colunas da classificação (por exemplo `co_ncm`, `no_ncm_por`, `co_cuci_item`, ...), e não a lista da classificação. A aba `indice` lista as 16 abas, o CSV de origem (`arquivo_referencia`) e a chave de cruzamento.
+- Na planilha, as abas 1 a 9 e 16 são **correlações por NCM**: cada linha é uma NCM com as colunas da classificação (por exemplo `codigo_ncm`, `nome_ncm`, `codigo_cuci_item`, ...), e não a lista da classificação. A aba `indice` lista as 16 abas, o CSV de origem (`arquivo_referencia`) e a chave_cruzamento_tabela.
 - Descrições oficiais (aba `indice`): a PPI "deve ser utilizada apenas para importação" e a PPE "apenas para exportação"; a tabela de municípios é indicada como fundamental para uso junto com os arquivos por município da empresa; o CUCI é a revisão 4; a ISIC, a revisão 4.
 - As tabelas não têm período próprio. O conteúdo é o da data do sufixo do arquivo.
 - Códigos especiais de UF (tabela `uf`, conferido): `EX` Exterior, `CB` Consumo de Bordo, `MN` Mercadoria Nacionalizada, `RE` Reexportação, `ED` Estados Diversos - Café, `ND` Não Declarada, `ZN` Zona Não Declarada.
@@ -108,133 +96,133 @@ Um conjunto de tabelas de referência que o MDIC publica ao lado dos dados de co
 
 | Coluna no lake | Na fonte | Tipo | Descrição | Unidade / códigos | Período |
 |---|---|---|---|---|---|
-| `co_cgce_n3` | `CO_CGCE_N3` | texto | Código de CGCE, nível 3 | em `cgce`, `ncm`, `xlsx:cgce` | todo |
-| `no_cgce_n3` | `NO_CGCE_N3` | texto | Nome de CGCE, nível 3 | em `cgce`, `xlsx:cgce` | todo |
-| `no_cgce_n3_ing` | `NO_CGCE_N3_ING` | texto | Nome de CGCE, nível 3 em inglês | em `cgce`, `xlsx:cgce` | todo |
-| `no_cgce_n3_esp` | `NO_CGCE_N3_ESP` | texto | Nome de CGCE, nível 3 em espanhol | em `cgce`, `xlsx:cgce` | todo |
-| `co_cgce_n2` | `CO_CGCE_N2` | texto | Código de CGCE, nível 2 | em `cgce`, `xlsx:cgce` | todo |
-| `no_cgce_n2` | `NO_CGCE_N2` | texto | Nome de CGCE, nível 2 | em `cgce`, `xlsx:cgce` | todo |
-| `no_cgce_n2_ing` | `NO_CGCE_N2_ING` | texto | Nome de CGCE, nível 2 em inglês | em `cgce`, `xlsx:cgce` | todo |
-| `no_cgce_n2_esp` | `NO_CGCE_N2_ESP` | texto | Nome de CGCE, nível 2 em espanhol | em `cgce`, `xlsx:cgce` | todo |
-| `co_cgce_n1` | `CO_CGCE_N1` | texto | Código de CGCE, nível 1 | em `cgce`, `xlsx:cgce` | todo |
-| `no_cgce_n1` | `NO_CGCE_N1` | texto | Nome de CGCE, nível 1 | em `cgce`, `xlsx:cgce` | todo |
-| `no_cgce_n1_ing` | `NO_CGCE_N1_ING` | texto | Nome de CGCE, nível 1 em inglês | em `cgce`, `xlsx:cgce` | todo |
-| `no_cgce_n1_esp` | `NO_CGCE_N1_ESP` | texto | Nome de CGCE, nível 1 em espanhol | em `cgce`, `xlsx:cgce` | todo |
-| `co_cuci_item` | `CO_CUCI_ITEM` | texto | Código de CUCI, item | em `cuci`, `ncm`, `xlsx:cuci` | todo |
-| `no_cuci_item` | `NO_CUCI_ITEM` | texto | Nome de CUCI, item | em `cuci`, `xlsx:cuci` | todo |
-| `co_cuci_sub` | `CO_CUCI_SUB` | texto | Código de CUCI, subgrupo (`sub`) | em `cuci`, `xlsx:cuci` | todo |
-| `no_cuci_sub` | `NO_CUCI_SUB` | texto | Nome de CUCI, subgrupo (`sub`) | em `cuci`, `xlsx:cuci` | todo |
-| `co_cuci_grupo` | `CO_CUCI_GRUPO` | texto | Código de CUCI, grupo | em `cuci`, `isic_cuci`, `xlsx:isic_cuci`, `xlsx:cuci` | todo |
-| `no_cuci_grupo` | `NO_CUCI_GRUPO` | texto | Nome de CUCI, grupo | em `cuci`, `isic_cuci`, `xlsx:isic_cuci`, `xlsx:cuci` | todo |
-| `co_cuci_divisao` | `CO_CUCI_DIVISAO` | texto | Código de CUCI, divisão | em `cuci`, `xlsx:cuci` | todo |
-| `no_cuci_divisao` | `NO_CUCI_DIVISAO` | texto | Nome de CUCI, divisão | em `cuci`, `xlsx:cuci` | todo |
-| `co_cuci_sec` | `CO_CUCI_SEC` | texto | Código de CUCI, seção | em `cuci`, `xlsx:cuci` | todo |
-| `no_cuci_sec` | `NO_CUCI_SEC` | texto | Nome de CUCI, seção | em `cuci`, `xlsx:cuci` | todo |
-| `co_fat_agreg` | `CO_FAT_AGREG` | texto | Código de fator agregado | em `fat_agreg`, `ncm`, `xlsx:fat_agreg` | todo |
-| `no_fat_agreg` | `NO_FAT_AGREG` | texto | Nome de fator agregado | em `fat_agreg`, `xlsx:fat_agreg` | todo |
-| `no_fat_agreg_gp` | `NO_FAT_AGREG_GP` | texto | Nome do grupo do fator agregado (por exemplo `PRODUTOS INDUSTRIALIZADOS` reúne `02` e `03`) | em `fat_agreg`, `xlsx:fat_agreg` | todo |
-| `co_exp_subset` | `CO_EXP_SUBSET` | texto | Código de grupo de produtos SECEX, subconjunto (`subset`) | em `grupo`, `ncm` | todo |
-| `no_exp_subset_por` | `NO_EXP_SUBSET_POR` | texto | Nome de grupo de produtos SECEX, subconjunto (`subset`) em português | em `grupo` | todo |
-| `no_exp_subset_esp` | `NO_EXP_SUBSET_ESP` | texto | Nome de grupo de produtos SECEX, subconjunto (`subset`) em espanhol | em `grupo` | todo |
-| `no_exp_subset_ing` | `NO_EXP_SUBSET_ING` | texto | Nome de grupo de produtos SECEX, subconjunto (`subset`) em inglês | em `grupo` | todo |
-| `co_exp_set` | `CO_EXP_SET` | texto | Código de grupo de produtos SECEX, conjunto (`set`) | em `grupo` | todo |
-| `no_exp_set` | `NO_EXP_SET` | texto | Nome de grupo de produtos SECEX, conjunto (`set`) | em `grupo` | todo |
-| `no_exp_set_esp` | `NO_EXP_SET_ESP` | texto | Nome de grupo de produtos SECEX, conjunto (`set`) em espanhol | em `grupo` | todo |
-| `no_exp_set_ing` | `NO_EXP_SET_ING` | texto | Nome de grupo de produtos SECEX, conjunto (`set`) em inglês | em `grupo` | todo |
-| `co_isic_classe` | `CO_ISIC_CLASSE` | texto | Código de ISIC, classe | em `isic`, `ncm`, `xlsx:isic` | todo |
-| `no_isic_classe` | `NO_ISIC_CLASSE` | texto | Nome de ISIC, classe | em `isic`, `xlsx:isic` | todo |
-| `no_isic_classe_ing` | `NO_ISIC_CLASSE_ING` | texto | Nome de ISIC, classe em inglês | em `isic`, `xlsx:isic` | todo |
-| `no_isic_classe_esp` | `NO_ISIC_CLASSE_ESP` | texto | Nome de ISIC, classe em espanhol | em `isic`, `xlsx:isic` | todo |
-| `co_isic_grupo` | `CO_ISIC_GRUPO` | texto | Código de ISIC, grupo | em `isic`, `xlsx:isic` | todo |
-| `no_isic_grupo` | `NO_ISIC_GRUPO` | texto | Nome de ISIC, grupo | em `isic`, `xlsx:isic` | todo |
-| `no_isic_grupo_ing` | `NO_ISIC_GRUPO_ING` | texto | Nome de ISIC, grupo em inglês | em `isic`, `xlsx:isic` | todo |
-| `no_isic_grupo_esp` | `NO_ISIC_GRUPO_ESP` | texto | Nome de ISIC, grupo em espanhol | em `isic`, `xlsx:isic` | todo |
-| `co_isic_divisao` | `CO_ISIC_DIVISAO` | texto | Código de ISIC, divisão | em `isic`, `xlsx:isic` | todo |
-| `no_isic_divisao` | `NO_ISIC_DIVISAO` | texto | Nome de ISIC, divisão | em `isic`, `xlsx:isic` | todo |
-| `no_isic_divisao_ing` | `NO_ISIC_DIVISAO_ING` | texto | Nome de ISIC, divisão em inglês | em `isic`, `xlsx:isic` | todo |
-| `no_isic_divisao_esp` | `NO_ISIC_DIVISAO_ESP` | texto | Nome de ISIC, divisão em espanhol | em `isic`, `xlsx:isic` | todo |
-| `co_isic_secao` | `CO_ISIC_SECAO` | texto | Código de ISIC, seção | em `isic`, `isic_cuci`, `xlsx:isic_cuci`, `xlsx:isic` | todo |
-| `no_isic_secao` | `NO_ISIC_SECAO` | texto | Nome de ISIC, seção | em `isic`, `isic_cuci`, `xlsx:isic_cuci`, `xlsx:isic` | todo |
-| `no_isic_secao_ing` | `NO_ISIC_SECAO_ING` | texto | Nome de ISIC, seção em inglês | em `isic`, `xlsx:isic` | todo |
-| `no_isic_secao_esp` | `NO_ISIC_SECAO_ESP` | texto | Nome de ISIC, seção em espanhol | em `isic`, `xlsx:isic` | todo |
-| `co_nbm` | `CO_NBM` | texto | Código de NBM | em `nbm`, `nbm_ncm` | todo |
-| `no_nbm` | `NO_NBM` | texto | Nome de NBM | em `nbm` | todo |
-| `co_ncm` | `CO_NCM` | texto | Código de NCM | em `nbm_ncm`, `ncm`, `xlsx:sh`, `xlsx:isic_cuci`, `xlsx:cuci`, `xlsx:cgce` e mais 6 | todo |
-| `co_unid` | `CO_UNID` | texto | Código de unidade estatística da NCM | em `ncm`, `xlsx:unidade`, `unidade` | todo |
-| `co_sh6` | `CO_SH6` | texto | Código de Sistema Harmonizado, subposição (SH6) | em `ncm`, `sh`, `xlsx:sh` | todo |
-| `co_ppe` | `CO_PPE` | texto | Código de Pauta de Produtos Exportados (PPE) | em `ncm`, `ppe`, `xlsx:ppe` | todo |
-| `co_ppi` | `CO_PPI` | texto | Código de Pauta de Produtos Importados (PPI) | em `ncm`, `ppi`, `xlsx:ppi` | todo |
-| `co_siit` | `CO_SIIT` | texto | Código de SIIT (setores industriais por intensidade tecnológica) | em `ncm`, `siit`, `xlsx:siit` | todo |
-| `no_ncm_por` | `NO_NCM_POR` | texto | Nome de NCM em português | em `ncm`, `xlsx:sh`, `xlsx:isic_cuci`, `xlsx:cuci`, `xlsx:cgce`, `xlsx:isic` e mais 5 | todo |
-| `no_ncm_esp` | `NO_NCM_ESP` | texto | Nome de NCM em espanhol | em `ncm` | todo |
-| `no_ncm_ing` | `NO_NCM_ING` | texto | Nome de NCM em inglês | em `ncm` | todo |
-| `co_pais` | `CO_PAIS` | texto | Código de país | em `pais`, `pais_bloco`, `xlsx:pais`, `xlsx:pais_bloco` | todo |
-| `co_pais_ison3` | `CO_PAIS_ISON3` | texto | Código numérico de país (ISO 3166-1 numérico, pelos valores: `004` Afeganistão) | 3 dígitos; em `pais`, `xlsx:pais` | todo |
-| `co_pais_isoa3` | `CO_PAIS_ISOA3` | texto | Código alfabético de 3 letras do país (ISO 3166-1 alfa-3, pelos valores: `AFG` Afeganistão) | 3 letras; em `pais`, `xlsx:pais` | todo |
-| `no_pais` | `NO_PAIS` | texto | Nome de país | em `pais`, `xlsx:pais` | todo |
-| `no_pais_ing` | `NO_PAIS_ING` | texto | Nome de país em inglês | em `pais`, `xlsx:pais` | todo |
-| `no_pais_esp` | `NO_PAIS_ESP` | texto | Nome de país em espanhol | em `pais`, `xlsx:pais` | todo |
-| `co_bloco` | `CO_BLOCO` | texto | Código de bloco de países | em `pais_bloco`, `xlsx:pais_bloco` | todo |
-| `no_bloco` | `NO_BLOCO` | texto | Nome de bloco de países | em `pais_bloco`, `xlsx:pais_bloco` | todo |
-| `no_bloco_ing` | `NO_BLOCO_ING` | texto | Nome de bloco de países em inglês | em `pais_bloco`, `xlsx:pais_bloco` | todo |
-| `no_bloco_esp` | `NO_BLOCO_ESP` | texto | Nome de bloco de países em espanhol | em `pais_bloco`, `xlsx:pais_bloco` | todo |
-| `no_ppe` | `NO_PPE` | texto | Nome de Pauta de Produtos Exportados (PPE) | em `ppe`, `xlsx:ppe` | todo |
-| `no_ppe_min` | `NO_PPE_MIN` | texto | Nome em minúsculas e com acentos (`min`) de Pauta de Produtos Exportados (PPE) | em `ppe`, `xlsx:ppe` | todo |
-| `no_ppe_ing` | `NO_PPE_ING` | texto | Nome de Pauta de Produtos Exportados (PPE) em inglês | em `ppe`, `xlsx:ppe` | todo |
-| `no_ppi` | `NO_PPI` | texto | Nome de Pauta de Produtos Importados (PPI) | em `ppi`, `xlsx:ppi` | todo |
-| `no_ppi_min` | `NO_PPI_MIN` | texto | Nome em minúsculas e com acentos (`min`) de Pauta de Produtos Importados (PPI) | em `ppi`, `xlsx:ppi` | todo |
-| `no_ppi_ing` | `NO_PPI_ING` | texto | Nome de Pauta de Produtos Importados (PPI) em inglês | em `ppi`, `xlsx:ppi` | todo |
-| `no_sh6_por` | `NO_SH6_POR` | texto | Nome de Sistema Harmonizado, subposição (SH6) em português | em `sh`, `xlsx:sh` | todo |
-| `no_sh6_esp` | `NO_SH6_ESP` | texto | Nome de Sistema Harmonizado, subposição (SH6) em espanhol | em `sh`, `xlsx:sh` | todo |
-| `no_sh6_ing` | `NO_SH6_ING` | texto | Nome de Sistema Harmonizado, subposição (SH6) em inglês | em `sh`, `xlsx:sh` | todo |
-| `co_sh4` | `CO_SH4` | texto | Código de Sistema Harmonizado, posição (SH4) | em `sh`, `xlsx:sh` | todo |
-| `no_sh4_por` | `NO_SH4_POR` | texto | Nome de Sistema Harmonizado, posição (SH4) em português | em `sh`, `xlsx:sh` | todo |
-| `no_sh4_esp` | `NO_SH4_ESP` | texto | Nome de Sistema Harmonizado, posição (SH4) em espanhol | em `sh`, `xlsx:sh` | todo |
-| `no_sh4_ing` | `NO_SH4_ING` | texto | Nome de Sistema Harmonizado, posição (SH4) em inglês | em `sh`, `xlsx:sh` | todo |
-| `co_sh2` | `CO_SH2` | texto | Código de Sistema Harmonizado, capítulo (SH2) | em `sh`, `xlsx:sh` | todo |
-| `no_sh2_por` | `NO_SH2_POR` | texto | Nome de Sistema Harmonizado, capítulo (SH2) em português | em `sh`, `xlsx:sh` | todo |
-| `no_sh2_esp` | `NO_SH2_ESP` | texto | Nome de Sistema Harmonizado, capítulo (SH2) em espanhol | em `sh`, `xlsx:sh` | todo |
-| `no_sh2_ing` | `NO_SH2_ING` | texto | Nome de Sistema Harmonizado, capítulo (SH2) em inglês | em `sh`, `xlsx:sh` | todo |
-| `co_ncm_secrom` | `CO_NCM_SECROM` | texto | Código de Sistema Harmonizado, seção (numeração romana) | em `sh`, `xlsx:sh` | todo |
-| `no_sec_por` | `NO_SEC_POR` | texto | Nome de Sistema Harmonizado, seção em português | em `sh`, `xlsx:sh` | todo |
-| `no_sec_esp` | `NO_SEC_ESP` | texto | Nome de Sistema Harmonizado, seção em espanhol | em `sh`, `xlsx:sh` | todo |
-| `no_sec_ing` | `NO_SEC_ING` | texto | Nome de Sistema Harmonizado, seção em inglês | em `sh`, `xlsx:sh` | todo |
-| `no_siit` | `NO_SIIT` | texto | Nome de SIIT (setores industriais por intensidade tecnológica) | em `siit`, `xlsx:siit` | todo |
-| `co_uf` | `CO_UF` | texto | Código de unidade da federação | em `xlsx:uf`, `uf` | todo |
-| `sg_uf` | `SG_UF` | texto | Sigla da unidade da federação ou código especial (`EX`, `CB`, `MN`, `RE`, `ED`, `ND`, `ZN`) | tabela `uf`; em `xlsx:uf`, `xlsx:uf_mun`, `uf`, `uf_mun` | todo |
-| `no_uf` | `NO_UF` | texto | Nome de unidade da federação | em `xlsx:uf`, `uf` | todo |
-| `no_regiao` | `NO_REGIAO` | texto | Nome da região do Brasil | ex.: `REGIAO NORTE`; em `xlsx:uf`, `uf` | todo |
-| `co_mun_geo` | `CO_MUN_GEO` | texto | Código do município (7 dígitos, o mesmo de `co_mun` dos datasets `*-mun`) | 7 dígitos; em `xlsx:uf_mun`, `uf_mun` | todo |
-| `no_mun` | `NO_MUN` | texto | Nome de município | em `xlsx:uf_mun`, `uf_mun` | todo |
-| `no_mun_min` | `NO_MUN_MIN` | texto | Nome em minúsculas e com acentos (`min`) de município | em `xlsx:uf_mun`, `uf_mun` | todo |
-| `co_via` | `CO_VIA` | texto | Código de via de transporte | em `xlsx:via`, `via` | todo |
-| `no_via` | `NO_VIA` | texto | Nome de via de transporte | em `xlsx:via`, `via` | todo |
-| `co_urf` | `CO_URF` | texto | Código de URF (Unidade da Receita Federal) | em `xlsx:urf`, `urf` | todo |
-| `no_urf` | `NO_URF` | texto | Nome de URF (Unidade da Receita Federal) | em `xlsx:urf`, `urf` | todo |
-| `no_unid` | `NO_UNID` | texto | Nome de unidade estatística da NCM | em `xlsx:unidade`, `unidade` | todo |
-| `sg_unid` | `SG_UNID` | texto | Sigla da unidade estatística (com espaços à direita, como na fonte) | ex.: `KGL`, `UNID.`; em `xlsx:unidade`, `unidade` | todo |
-| `numero_da_aba` | — | inteiro | Número da aba do XLSX descrita nesta linha | aba índice do XLSX; em `xlsx:indice` | todo |
-| `nome` | `NOME` | texto | Nome de e | em `xlsx:indice` | todo |
-| `descricao` | — | texto | Descrição da tabela dada pela fonte | aba índice do XLSX; em `xlsx:indice` | todo |
-| `arquivo_referencia` | — | texto | Nome do CSV correspondente na fonte | aba índice do XLSX; em `xlsx:indice` | todo |
-| `chave_de_cruzamento` | — | texto | Coluna(s) que ligam a tabela aos dados | aba índice do XLSX; em `xlsx:indice` | todo |
+| `codigo_cgce_n3` | `CO_CGCE_N3` | texto | Código de CGCE, nível 3. | — | — |
+| `nome_cgce_n3` | `NO_CGCE_N3` | texto | Nome de CGCE, nível 3. | — | — |
+| `nome_cgce_n3_ingles` | `NO_CGCE_N3_ING` | texto | Nome de CGCE, nível 3 em inglês. | — | — |
+| `nome_cgce_n3_espanhol` | `NO_CGCE_N3_ESP` | texto | Nome de CGCE, nível 3 em espanhol. | — | — |
+| `codigo_cgce_n2` | `CO_CGCE_N2` | texto | Código de CGCE, nível 2. | — | — |
+| `nome_cgce_n2` | `NO_CGCE_N2` | texto | Nome de CGCE, nível 2. | — | — |
+| `nome_cgce_n2_ingles` | `NO_CGCE_N2_ING` | texto | Nome de CGCE, nível 2 em inglês. | — | — |
+| `nome_cgce_n2_espanhol` | `NO_CGCE_N2_ESP` | texto | Nome de CGCE, nível 2 em espanhol. | — | — |
+| `codigo_cgce_n1` | `CO_CGCE_N1` | texto | Código de CGCE, nível 1. | — | — |
+| `nome_cgce_n1` | `NO_CGCE_N1` | texto | Nome de CGCE, nível 1. | — | — |
+| `nome_cgce_n1_ingles` | `NO_CGCE_N1_ING` | texto | Nome de CGCE, nível 1 em inglês. | — | — |
+| `nome_cgce_n1_espanhol` | `NO_CGCE_N1_ESP` | texto | Nome de CGCE, nível 1 em espanhol. | — | — |
+| `codigo_cuci_item` | `CO_CUCI_ITEM` | texto | Código de CUCI, item. | — | — |
+| `nome_cuci_item` | `NO_CUCI_ITEM` | texto | Nome de CUCI, item. | — | — |
+| `codigo_cuci_sub` | `CO_CUCI_SUB` | texto | Código de CUCI, subgrupo (`sub`). | — | — |
+| `nome_cuci_sub` | `NO_CUCI_SUB` | texto | Nome de CUCI, subgrupo (`sub`). | — | — |
+| `codigo_cuci_grupo` | `CO_CUCI_GRUPO` | texto | Código de CUCI, grupo. | — | — |
+| `nome_cuci_grupo` | `NO_CUCI_GRUPO` | texto | Nome de CUCI, grupo. | — | — |
+| `codigo_cuci_divisao` | `CO_CUCI_DIVISAO` | texto | Código de CUCI, divisão. | — | — |
+| `nome_cuci_divisao` | `NO_CUCI_DIVISAO` | texto | Nome de CUCI, divisão. | — | — |
+| `codigo_cuci_secao` | `CO_CUCI_SEC` | texto | Código de CUCI, seção. | — | — |
+| `nome_cuci_secao` | `NO_CUCI_SEC` | texto | Nome de CUCI, seção. | — | — |
+| `codigo_fator_agregado` | `CO_FAT_AGREG` | texto | Código de fator agregado. | — | — |
+| `nome_fator_agregado` | `NO_FAT_AGREG` | texto | Nome de fator agregado. | — | — |
+| `nome_grupo_fator_agregado` | `NO_FAT_AGREG_GP` | texto | Nome do grupo do fator agregado (por exemplo `PRODUTOS INDUSTRIALIZADOS` reúne `02` e `03`). | — | — |
+| `codigo_subsetor_exportacao` | `CO_EXP_SUBSET` | texto | Código de grupo de produtos SECEX, subconjunto (`subset`). | — | — |
+| `nome_subsetor_exportacao` | `NO_EXP_SUBSET_POR` | texto | Nome de grupo de produtos SECEX, subconjunto (`subset`) em português. | — | — |
+| `nome_subsetor_exportacao_espanhol` | `NO_EXP_SUBSET_ESP` | texto | Nome de grupo de produtos SECEX, subconjunto (`subset`) em espanhol. | — | — |
+| `nome_subsetor_exportacao_ingles` | `NO_EXP_SUBSET_ING` | texto | Nome de grupo de produtos SECEX, subconjunto (`subset`) em inglês. | — | — |
+| `codigo_setor_exportacao` | `CO_EXP_SET` | texto | Código de grupo de produtos SECEX, conjunto (`set`). | — | — |
+| `nome_setor_exportacao` | `NO_EXP_SET` | texto | Nome de grupo de produtos SECEX, conjunto (`set`). | — | — |
+| `nome_setor_exportacao_espanhol` | `NO_EXP_SET_ESP` | texto | Nome de grupo de produtos SECEX, conjunto (`set`) em espanhol. | — | — |
+| `nome_setor_exportacao_ingles` | `NO_EXP_SET_ING` | texto | Nome de grupo de produtos SECEX, conjunto (`set`) em inglês. | — | — |
+| `codigo_isic_classe` | `CO_ISIC_CLASSE` | texto | Código de ISIC, classe. | — | — |
+| `nome_isic_classe` | `NO_ISIC_CLASSE` | texto | Nome de ISIC, classe. | — | — |
+| `nome_isic_classe_ingles` | `NO_ISIC_CLASSE_ING` | texto | Nome de ISIC, classe em inglês. | — | — |
+| `nome_isic_classe_espanhol` | `NO_ISIC_CLASSE_ESP` | texto | Nome de ISIC, classe em espanhol. | — | — |
+| `codigo_isic_grupo` | `CO_ISIC_GRUPO` | texto | Código de ISIC, grupo. | — | — |
+| `nome_isic_grupo` | `NO_ISIC_GRUPO` | texto | Nome de ISIC, grupo. | — | — |
+| `nome_isic_grupo_ingles` | `NO_ISIC_GRUPO_ING` | texto | Nome de ISIC, grupo em inglês. | — | — |
+| `nome_isic_grupo_espanhol` | `NO_ISIC_GRUPO_ESP` | texto | Nome de ISIC, grupo em espanhol. | — | — |
+| `codigo_isic_divisao` | `CO_ISIC_DIVISAO` | texto | Código de ISIC, divisão. | — | — |
+| `nome_isic_divisao` | `NO_ISIC_DIVISAO` | texto | Nome de ISIC, divisão. | — | — |
+| `nome_isic_divisao_ingles` | `NO_ISIC_DIVISAO_ING` | texto | Nome de ISIC, divisão em inglês. | — | — |
+| `nome_isic_divisao_espanhol` | `NO_ISIC_DIVISAO_ESP` | texto | Nome de ISIC, divisão em espanhol. | — | — |
+| `codigo_isic_secao` | `CO_ISIC_SECAO` | texto | Código de ISIC, seção. | — | — |
+| `nome_isic_secao` | `NO_ISIC_SECAO` | texto | Nome de ISIC, seção. | — | — |
+| `nome_isic_secao_ingles` | `NO_ISIC_SECAO_ING` | texto | Nome de ISIC, seção em inglês. | — | — |
+| `nome_isic_secao_espanhol` | `NO_ISIC_SECAO_ESP` | texto | Nome de ISIC, seção em espanhol. | — | — |
+| `codigo_nbm` | `CO_NBM` | texto | Código de NBM. | — | — |
+| `nome_nbm` | `NO_NBM` | texto | Nome de NBM. | — | — |
+| `codigo_ncm` | `CO_NCM` | texto | Código de NCM. | — | — |
+| `codigo_unidade_estatistica` | `CO_UNID` | texto | Código de unidade estatística da NCM. | — | — |
+| `codigo_sh6` | `CO_SH6` | texto | Código de Sistema Harmonizado, subposição (SH6). | — | — |
+| `codigo_ppe` | `CO_PPE` | texto | Código de Pauta de Produtos Exportados (PPE). | — | — |
+| `codigo_ppi` | `CO_PPI` | texto | Código de Pauta de Produtos Importados (PPI). | — | — |
+| `codigo_siit` | `CO_SIIT` | texto | Código de SIIT (setores industriais por intensidade tecnológica). | — | — |
+| `nome_ncm` | `NO_NCM_POR` | texto | Nome de NCM em português. | — | — |
+| `nome_ncm_espanhol` | `NO_NCM_ESP` | texto | Nome de NCM em espanhol. | — | — |
+| `nome_ncm_ingles` | `NO_NCM_ING` | texto | Nome de NCM em inglês. | — | — |
+| `codigo_pais` | `CO_PAIS` | texto | Código de país. | — | — |
+| `codigo_pais_iso_numerico` | `CO_PAIS_ISON3` | texto | Código numérico de país (ISO 3166-1 numérico, pelos valores: `004` Afeganistão). | — | — |
+| `codigo_pais_iso_alfa3` | `CO_PAIS_ISOA3` | texto | Código alfabético de 3 letras do país (ISO 3166-1 alfa-3, pelos valores: `AFG` Afeganistão). | — | — |
+| `nome_pais` | `NO_PAIS` | texto | Nome de país. | — | — |
+| `nome_pais_ingles` | `NO_PAIS_ING` | texto | Nome de país em inglês. | — | — |
+| `nome_pais_espanhol` | `NO_PAIS_ESP` | texto | Nome de país em espanhol. | — | — |
+| `codigo_bloco_economico` | `CO_BLOCO` | texto | Código de bloco de países. | — | — |
+| `nome_bloco_economico` | `NO_BLOCO` | texto | Nome de bloco de países. | — | — |
+| `nome_bloco_economico_ingles` | `NO_BLOCO_ING` | texto | Nome de bloco de países em inglês. | — | — |
+| `nome_bloco_economico_espanhol` | `NO_BLOCO_ESP` | texto | Nome de bloco de países em espanhol. | — | — |
+| `nome_ppe` | `NO_PPE` | texto | Nome de Pauta de Produtos Exportados (PPE). | — | — |
+| `nome_ppe_capitalizado` | `NO_PPE_MIN` | texto | Nome em minúsculas e com acentos (`min`) de Pauta de Produtos Exportados (PPE). | — | — |
+| `nome_ppe_ingles` | `NO_PPE_ING` | texto | Nome de Pauta de Produtos Exportados (PPE) em inglês. | — | — |
+| `nome_ppi` | `NO_PPI` | texto | Nome de Pauta de Produtos Importados (PPI). | — | — |
+| `nome_ppi_capitalizado` | `NO_PPI_MIN` | texto | Nome em minúsculas e com acentos (`min`) de Pauta de Produtos Importados (PPI). | — | — |
+| `nome_ppi_ingles` | `NO_PPI_ING` | texto | Nome de Pauta de Produtos Importados (PPI) em inglês. | — | — |
+| `nome_sh6` | `NO_SH6_POR` | texto | Nome de Sistema Harmonizado, subposição (SH6) em português. | — | — |
+| `nome_sh6_espanhol` | `NO_SH6_ESP` | texto | Nome de Sistema Harmonizado, subposição (SH6) em espanhol. | — | — |
+| `nome_sh6_ingles` | `NO_SH6_ING` | texto | Nome de Sistema Harmonizado, subposição (SH6) em inglês. | — | — |
+| `codigo_sh4` | `CO_SH4` | texto | Código de Sistema Harmonizado, posição (SH4). | — | — |
+| `nome_sh4` | `NO_SH4_POR` | texto | Nome de Sistema Harmonizado, posição (SH4) em português. | — | — |
+| `nome_sh4_espanhol` | `NO_SH4_ESP` | texto | Nome de Sistema Harmonizado, posição (SH4) em espanhol. | — | — |
+| `nome_sh4_ingles` | `NO_SH4_ING` | texto | Nome de Sistema Harmonizado, posição (SH4) em inglês. | — | — |
+| `codigo_sh2` | `CO_SH2` | texto | Código de Sistema Harmonizado, capítulo (SH2). | — | — |
+| `nome_sh2` | `NO_SH2_POR` | texto | Nome de Sistema Harmonizado, capítulo (SH2) em português. | — | — |
+| `nome_sh2_espanhol` | `NO_SH2_ESP` | texto | Nome de Sistema Harmonizado, capítulo (SH2) em espanhol. | — | — |
+| `nome_sh2_ingles` | `NO_SH2_ING` | texto | Nome de Sistema Harmonizado, capítulo (SH2) em inglês. | — | — |
+| `codigo_secao_sh` | `CO_NCM_SECROM` | texto | Código da seção do Sistema Harmonizado, em numeração romana (`I`, `II`...). | — | — |
+| `nome_secao_sh` | `NO_SEC_POR` | texto | Nome de Sistema Harmonizado, seção em português. | — | — |
+| `nome_secao_sh_espanhol` | `NO_SEC_ESP` | texto | Nome de Sistema Harmonizado, seção em espanhol. | — | — |
+| `nome_secao_sh_ingles` | `NO_SEC_ING` | texto | Nome de Sistema Harmonizado, seção em inglês. | — | — |
+| `nome_siit` | `NO_SIIT` | texto | Nome de SIIT (setores industriais por intensidade tecnológica). | — | — |
+| `codigo_uf` | `CO_UF` | texto | Código de unidade da federação. | — | — |
+| `sigla_uf` | `SG_UF` | texto | Sigla da unidade da federação ou código especial (`EX`, `CB`, `MN`, `RE`, `ED`, `ND`, `ZN`). | — | — |
+| `nome_uf` | `NO_UF` | texto | Nome de unidade da federação. | — | — |
+| `nome_regiao` | `NO_REGIAO` | texto | Nome da região do Brasil. | — | — |
+| `codigo_municipio_ibge` | `CO_MUN_GEO` | texto | Código do município (7 dígitos, o mesmo de `co_mun` dos datasets `*-mun`). | — | — |
+| `nome_municipio` | `NO_MUN` | texto | Nome de município. | — | — |
+| `nome_municipio_capitalizado` | `NO_MUN_MIN` | texto | Nome em minúsculas e com acentos (`min`) de município. | — | — |
+| `codigo_via` | `CO_VIA` | texto | Código de via de transporte. | — | — |
+| `nome_via` | `NO_VIA` | texto | Nome de via de transporte. | — | — |
+| `codigo_urf` | `CO_URF` | texto | Código de URF (Unidade da Receita Federal). | — | — |
+| `nome_urf` | `NO_URF` | texto | Nome de URF (Unidade da Receita Federal). | — | — |
+| `nome_unidade_estatistica` | `NO_UNID` | texto | Nome de unidade estatística da NCM. | — | — |
+| `sigla_unidade_estatistica` | `SG_UNID` | texto | Sigla da unidade estatística (com espaços à direita, como na fonte). | — | — |
+| `numero_aba` | `Número da aba` / `numero_da_aba` | inteiro | Número da aba do XLSX descrita nesta linha. | posição da aba | — |
+| `nome_tabela` | `Nome` | texto | Nome da tabela auxiliar descrita na linha do índice do XLSX. | — | — |
+| `descricao_tabela` | `Descrição` / `descricao` | texto | Descrição da tabela dada pela fonte. | — | — |
+| `nome_arquivo_referencia` | `Arquivo Referência` / `arquivo_referencia` | texto | Nome do CSV correspondente na fonte. | — | — |
+| `chave_cruzamento_tabela` | `Chave de cruzamento` / `chave_de_cruzamento` | texto | Coluna(s) que ligam a tabela aos dados. | — | — |
 
 ## No lake
 
-- Dataset `comex/auxiliary-tables`, **sem partição**. Cada tabela vira um Parquet: `<tabela>.parquet` para os CSV e `tabelas-auxiliares__<n>.parquet` para as abas do XLSX (`__1` a `__16` e `__indice`). Não há coluna que diga de qual tabela a linha veio: só o nome do arquivo.
-- Os CSV são lidos pelo DuckDB em latin-1, separador `;`, com o dialeto fixo (campos entre aspas duplas, aspa dentro do texto escrita `""`), tudo como texto, com nomes em minúsculas. Se o DuckDB recusa o arquivo por causa de aspas fora do padrão (erro de leitura ou de detecção do dialeto), o arquivo é copiado com as aspas reparadas linha a linha e lido de novo, sem perder nenhuma linha. As abas do XLSX são lidas pelo Polars como texto e depois tipadas: toda coluna de código (`co_*` das tabelas auxiliares, como `co_ncm`, `co_pais`, `co_cgce_n3`, `co_cuci_sub`, `co_siit`, `co_pais_ison3`, `co_bloco`, `co_mun_geo`) continua texto, igual ao CSV; as demais viram inteiro ou decimal quando **todo** valor converte (só a coluna `numero_da_aba` da aba `indice`).
-- Os espaços à direita não são removidos (`sg_unid` tem `KGL  `).
+- Dataset `comex/auxiliary-tables`, **sem partição**. Cada tabela vira um Parquet: `<tabela>.parquet` para os CSV e `tabelas-auxiliares__<n>.parquet` para as abas do XLSX (`__1` a `__16` e `__indice`). Não há coluna que diga de qual tabela a linha veio: só o nome_tabela do arquivo.
+- Os nomes e os tipos das colunas vêm do contrato de colunas do fetcher (`contratos/auxiliary-tables.columns.toml`): **um contrato só para as 20 tabelas e as abas do XLSX**, com 110 colunas. Cada Parquet traz as 110 colunas, na ordem do contrato, e só as da sua tabela têm valor: as outras ficam nulas (por exemplo, `pais.parquet` preenche `codigo_pais`, `nome_pais` e quatro outras). Filtre as colunas não nulas antes de usar um Parquet inteiro. Todas são texto, menos `numero_aba` (`int32`, só na aba `indice`). Os CSV são lidos pelo DuckDB em latin-1, separador `;`, com o dialeto fixo (campos entre aspas duplas, aspa dentro do texto escrita `""`). Se o DuckDB recusa o arquivo por causa de aspas fora do padrão (erro de leitura ou de detecção do dialeto), o arquivo é copiado com as aspas reparadas linha a linha e lido de novo, sem perder nenhuma linha. As abas do XLSX são lidas pelo Polars como texto e seguem o mesmo contrato, então um código tem o mesmo tipo (texto) nos dois caminhos.
+- Os espaços à direita não são removidos (`sigla_unidade_estatistica` tem `KGL  `).
 - Até a versão 2.5.2 o dialeto do CSV era deduzido pelo DuckDB, o que corrompia a tabela `sh` e alterava aspas e apóstrofos de outras tabelas (veja Cuidados de uso).
 
 ## Cuidados de uso
 
 - **Lake gerado até a versão 2.5.2.** O DuckDB deduzia o dialeto dos CSV e errava em `sh` (aspas literais em 105.906 células e textos com `;`, como `Lives animals; Animal products`, divididos: 4.918 das 6.620 linhas ganhavam valores em colunas espúrias `column16` a `column36`). Também deixava `""` literal nas tabelas `cgce`, `ppe` e `ppi` e apagava o apóstrofo dos nomes em `uf_mun` (`LAGOA D'ANTA` virava `LAGOA DANTA`). O conversor atual fixa o dialeto: `sh` tem as 16 colunas do cabeçalho e 6.620 linhas, sem aspas literais. Se o lake foi gerado antes, reconverta (veja o `CHANGELOG.md`). Linhas da fonte com aspa solta no meio do texto (três em `sh`, por exemplo `oriented strand board" (OSB)`) são reparadas: o texto é preservado, mas a aspa solta pode sair mantida ou descartada. As aspas que restam em `nbm`, `ncm`, `cuci` e outras fazem parte do texto da fonte.
-- **Códigos são texto nos CSV e nas abas.** `co_pais_ison3` (`004`), `co_cgce_*`, `co_cuci_sub`, `co_siit`, `co_bloco` e `co_mun_geo` têm o mesmo tipo (texto) nos dois caminhos. Até a versão 2.5.2 as abas do XLSX os tinham como inteiro (`4`), sem os zeros à esquerda. A coluna `numero_da_aba` da aba `indice` é a única inteira.
-- **Códigos de comércio são texto.** `co_ncm` (8 dígitos), `co_pais` (3), `co_urf` (7), `co_via` (2) e `sh4` (4) mantêm os zeros à esquerda nos CSV e no dataset `ncm-vigente`.
+- **Códigos são texto nos CSV e nas abas.** `codigo_pais_iso_numerico` (`004`), `codigo_cgce_n1` a `codigo_cgce_n3`, `codigo_cuci_sub`, `codigo_siit`, `codigo_bloco_economico` e `codigo_municipio_ibge` têm o mesmo tipo (texto) nos dois caminhos. Até a versão 2.5.2 as abas do XLSX os tinham como inteiro (`4`), sem os zeros à esquerda. A coluna `numero_aba` da aba `indice` é a única inteira.
+- **Códigos de comércio são texto.** `codigo_ncm` (8 dígitos), `codigo_pais` (3), `codigo_urf` (7), `codigo_via` (2) e `codigo_sh4` (4) mantêm os zeros à esquerda nos CSV e no dataset `ncm-vigente`.
 - **Duas tabelas de NCM.** `ncm` (CSV, 13.753 NCM com as classificações) e a aba `tabelas-auxiliares__1` (13.741 linhas) diferem, e `ncm-vigente` (outro dataset) tem 10.516 NCM de 8 dígitos vigentes em 2026-11-05. NCM antigas dos dados de 1997 em diante existem em `ncm` (todas as NCM das amostras de exportação e importação foram encontradas), mas não necessariamente em `ncm-vigente`.
 - **PPI só para importação e PPE só para exportação**, segundo a fonte.
-- **CUCI com item `I`.** A primeira linha de `cuci` tem `co_cuci_item` `I` ("Ouro, monetário"), um código que não é numérico; cuidado ao converter para inteiro.
-- **Nomes de URF.** `no_urf` repete o código (`0510353 - IRF ILHEUS`).
+- **CUCI com item `I`.** A primeira linha de `cuci` tem `codigo_cuci_item` `I` ("Ouro, monetário"), um código que não é numérico; cuidado ao converter para inteiro.
+- **Nomes de URF.** `nome_urf` repete o código (`0510353 - IRF ILHEUS`).
 - **Sem versão.** Cada arquivo guarda só a versão mais recente; o lake não registra quando um código passou a existir.
 
 ## Exemplos
@@ -242,9 +230,9 @@ Um conjunto de tabelas de referência que o MDIC publica ao lado dos dados de co
 Nome e região das UF mais exportadoras, juntando o dataset `exp` com a tabela `uf`:
 
 ```sql
-SELECT u.no_regiao, u.no_uf, SUM(TRY_CAST(e.vl_fob AS BIGINT)) / 1e9 AS bi_usd
+SELECT u.nome_regiao, u.nome_uf, SUM(e.valor_fob_usd) / 1e9 AS bi_usd
 FROM read_parquet('lake/comex/exp/*/*.parquet', hive_partitioning = true) e
-JOIN read_parquet('lake/comex/auxiliary-tables/uf.parquet') u ON u.sg_uf = e.sg_uf_ncm
+JOIN read_parquet('lake/comex/auxiliary-tables/uf.parquet') u ON u.sigla_uf = e.sigla_uf
 WHERE e.ano = 2025
 GROUP BY ALL ORDER BY bi_usd DESC LIMIT 5;
 ```
@@ -258,10 +246,10 @@ pais = pl.read_parquet("lake/comex/auxiliary-tables/pais.parquet")
 exp = pl.scan_parquet("lake/comex/exp/**/*.parquet", hive_partitioning=True)
 top = (
     exp.filter(pl.col("ano") == 2025)
-    .group_by("co_pais")
-    .agg(pl.col("vl_fob").cast(pl.Int64).sum().alias("usd"))
+    .group_by("codigo_pais")
+    .agg(pl.col("valor_fob_usd").sum().alias("usd"))
     .collect()
-    .join(pais.select("co_pais", "no_pais"), on="co_pais", how="left")
+    .join(pais.select("codigo_pais", "nome_pais"), on="codigo_pais", how="left")
     .sort("usd", descending=True)
     .head(5)
 )

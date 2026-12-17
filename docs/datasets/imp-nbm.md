@@ -12,10 +12,10 @@ dataset:
   unidade: "importação de uma NBM, num mês, para um país e UF (linha agregada)"
   granularidade: {espacial: "UF e país", temporal: "mês"}
   formato_bruto: "CSV `EXP_AAAA_NBM.csv` / `IMP_AAAA_NBM.csv` (um por ano), separador ponto e vírgula, cabeçalho na primeira linha, campos de código entre aspas e medidas sem aspas, terminador CRLF; os arquivos conferidos são ASCII e o fetcher os lê como latin-1"
-  lake: {estado: convertido, particoes: [ano], chave: [co_ano, co_mes, co_nbm, co_pais, sg_uf], colunas: 7}
+  lake: {estado: convertido, particoes: [ano], chave: [ano, mes, codigo_nbm, codigo_pais, sigla_uf], colunas: 7}
   unidades_de_medida:
-    kg_liquido: "quilograma líquido (kg)"
-    vl_fob: "US$ FOB (valor em dólar)"
+    peso_liquido_kg: "quilograma líquido (kg)"
+    valor_fob_usd: "US$ FOB (valor em dólar)"
   dados_pessoais: nenhum
   eras:
     - {desde: 1997-01, mudanca: "a série continua na NCM (dataset imp); a NBM não é mais usada"}
@@ -46,9 +46,9 @@ Série histórica das importações brasileiras entre 1989 e 1996, classificadas
 | Formato bruto | CSV `EXP_AAAA_NBM.csv` / `IMP_AAAA_NBM.csv` (um por ano), separador ponto e vírgula, cabeçalho na primeira linha, campos de código entre aspas e medidas sem aspas, terminador CRLF; os arquivos conferidos são ASCII e o fetcher os lê como latin-1 |
 | Estado no lake | convertido |
 | Partições | `ano` |
-| Chave | `co_ano`, `co_mes`, `co_nbm`, `co_pais`, `sg_uf` |
+| Chave | `ano`, `mes`, `codigo_nbm`, `codigo_pais`, `sigla_uf` |
 | Colunas | 7 |
-| Unidades de medida | `kg_liquido`: quilograma líquido (kg); `vl_fob`: US$ FOB (valor em dólar) |
+| Unidades de medida | `peso_liquido_kg`: quilograma líquido (kg); `valor_fob_usd`: US$ FOB (valor em dólar) |
 | Dados pessoais | nenhum |
 | Eras | 1997-01: a série continua na NCM (dataset imp); a NBM não é mais usada |
 | Revisado em | 2026-11-10 |
@@ -72,27 +72,26 @@ Série histórica das importações brasileiras entre 1989 e 1996, classificadas
 
 | Coluna no lake | Na fonte | Tipo | Descrição | Unidade / códigos | Período |
 |---|---|---|---|---|---|
-| `co_ano` | `CO_ANO` | texto | Ano de referência (nome do campo; a fonte não descreve) | AAAA | 1989-1996 |
-| `co_mes` | `CO_MES` | texto | Mês de referência (nome do campo; a fonte não descreve) | `01` a `12` | 1989-1996 |
-| `co_nbm` | `CO_NBM` | texto | Código da mercadoria na Nomenclatura Brasileira de Mercadorias (NBM) | 10 dígitos; tabela `nbm` | 1989-1996 |
-| `co_pais` | `CO_PAIS` | texto | Código do país de origem da mercadoria | 3 dígitos; tabela `pais` | 1989-1996 |
-| `sg_uf` | `SG_UF` | texto | Sigla da UF de origem (exportação) ou destino (importação) do produto, segundo a página | sigla; tabela `uf` | 1989-1996 |
-| `kg_liquido` | `KG_LIQUIDO` | texto | Peso líquido | quilograma | 1989-1996 |
-| `vl_fob` | `VL_FOB` | texto | Valor FOB da operação | US$ | 1989-1996 |
-| `ano` | — (partição) | inteiro | Ano do arquivo bruto (extraído do nome do arquivo); igual a `co_ano` | — | 1989-1996 |
+| `ano` | `CO_ANO` | inteiro | Ano de referência do registro. É igual ao ano da partição `ano` (que vem do nome do arquivo), por isso a coluna não é gravada no Parquet. | — | — |
+| `mes` | `CO_MES` | inteiro | Mês de referência do registro (1 a 12); a fonte publica com dois dígitos (`01`). | — | — |
+| `codigo_nbm` | `CO_NBM` | texto | Código da mercadoria na Nomenclatura Brasileira de Mercadorias (NBM), com 10 dígitos; liga à tabela auxiliar `nbm`. | — | — |
+| `codigo_pais` | `CO_PAIS` | texto | Código do país de origem da mercadoria, com 3 dígitos e zeros à esquerda; liga à tabela auxiliar `pais`. | — | — |
+| `sigla_uf` | `SG_UF` / `SG_UF_NBM` | texto | Sigla da UF de origem (exportação) ou destino (importação) do produto, segundo a página do Comex Stat. | — | — |
+| `peso_liquido_kg` | `KG_LIQUIDO` | inteiro | Peso líquido da mercadoria, em quilogramas inteiros (a fonte publica sem casas decimais). | kg | — |
+| `valor_fob_usd` | `VL_FOB` | inteiro | Valor FOB da operação, em dólares dos Estados Unidos inteiros (a fonte publica sem casas decimais). | US$ | — |
 
 ## No lake
 
 - Dataset `comex/imp-nbm`, particionado por `ano` (inteiro); um Parquet por ano.
-- Conversão com o DuckDB em latin-1, separador `;`, todas as colunas como texto, nomes em minúsculas. O código `co_nbm` tem 10 dígitos e preserva os zeros à esquerda.
+- Os nomes e os tipos das colunas vêm do contrato de colunas do fetcher (`contratos/imp-nbm.columns.toml`), que guarda o nome de cada coluna no CSV (`nome_na_fonte`). A conversão lê o CSV com o DuckDB em latin-1, separador `;`, e grava o Parquet **tipado**: códigos como texto, com os zeros à esquerda (`codigo_nbm` e `codigo_pais`), `mes` como `int32` e as medidas (`peso_liquido_kg`, `valor_fob_usd`) como `int64`, porque a fonte só publica números inteiros (conferido em todos os arquivos, sem nenhum valor fracionário).
 - Nenhuma linha é descartada nas amostras.
 
 ## Cuidados de uso
 
 - **NBM não é NCM.** Os códigos de 10 dígitos da NBM não se casam diretamente com os de 8 dígitos da NCM; a tabela `nbm_ncm` (13.628 linhas) faz a conversão, e a fonte a chama de "tabela de conversão".
-- **Sem `co_unid`, `qt_estat`, via ou URF.** O layout histórico só tem NBM, país, UF, peso e valor.
-- **Medidas em texto.** `kg_liquido` e `vl_fob` são `VARCHAR`; converta antes de somar.
-- **Linhas com valor zero.** Há linhas com `vl_fob` 0 (2 em 1989 na exportação; 618 em 1989 e 730 em 1996 na importação).
+- **Sem `codigo_unidade_estatistica`, `quantidade_estatistica`, via ou URF.** O layout histórico só tem NBM, país, UF, peso e valor.
+- **Medidas inteiras.** As medidas são `int64` (a fonte publica em US$ e kg inteiros): somam direto, sem `CAST`. A soma de um ano não cabe em `int32`.
+- **Linhas com valor zero.** Há linhas com `valor_fob_usd` 0 (2 em 1989 na exportação; 618 em 1989 e 730 em 1996 na importação).
 - **Valor em US$ FOB sem ajuste de inflação.**
 - **Moeda original.** A fonte informa valores em dólar para toda a série.
 
@@ -106,9 +105,9 @@ import polars as pl
 df = pl.scan_parquet("lake/comex/imp-nbm/**/*.parquet", hive_partitioning=True)
 mensal = (
     df.filter(pl.col("ano") == 1996)
-    .group_by("co_mes")
-    .agg((pl.col("vl_fob").cast(pl.Int64).sum() / 1e6).alias("milhoes_usd"))
-    .sort("co_mes")
+    .group_by("mes")
+    .agg((pl.col("valor_fob_usd").sum() / 1e6).alias("milhoes_usd"))
+    .sort("mes")
     .collect()
 )
 ```
