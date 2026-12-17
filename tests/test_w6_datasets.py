@@ -33,7 +33,7 @@ def _unico(achados) -> Path:
 
 FIXTURES = Path(__file__).parent / "fixtures"
 CSV = (
-    "CO_ANO;CO_MES;CO_NCM;CO_PAIS;VL_FOB\n"
+    "CO_ANO;CO_MES;CO_NBM;CO_PAIS;VL_FOB\n"
     "1994;07;01010101;105;8500\n"
     "1994;08;00010101;249;100\n"
 )
@@ -69,7 +69,7 @@ def test_xlsx_all_sheets_become_datasets(tmp_path: Path) -> None:
         "tabelas-auxiliares__pais",
     ]
     ncm = pl.read_parquet(dataset / "tabelas-auxiliares__ncm.parquet")
-    assert ncm["co_ncm"][0] == "01012100"  # zero à esquerda preservado
+    assert ncm["codigo_ncm"][0] == "01012100"  # zero à esquerda preservado
     again = converter.convert(tmp_path / "raw", tmp_path / "lake")
     assert (again.converted, again.skipped) == (0, 2)
 
@@ -86,7 +86,8 @@ def test_zip_members_are_converted_not_ignored(tmp_path: Path) -> None:
     assert check_dataset(dataset) == []
     df = scan_dataset(dataset).collect()
     assert df.height == 4 and df["ano"].unique().to_list() == [1994]
-    assert df.schema["co_ncm"] == pl.String and "00010101" in df["co_ncm"].to_list()
+    assert df.schema["codigo_nbm"] == pl.String
+    assert "00010101" in df["codigo_nbm"].to_list()
 
 
 def test_zip_without_tabular_member_is_counted_error(tmp_path: Path) -> None:
@@ -120,11 +121,11 @@ def test_ncm_vigente_from_real_siscomex_sample(tmp_path: Path) -> None:
     dataset = tmp_path / "lake" / SOURCE_ID / "ncm-vigente"
     assert check_dataset(dataset) == []
     df = pl.read_parquet(_unico(dataset.rglob("*.parquet")))
-    row = df.filter(pl.col("codigo") == "0101.21.00").row(0, named=True)
-    assert row["codigo_ncm"] == "01012100" and row["nivel_digitos"] == 8
-    assert row["data_inicio"] == dt.date(2022, 4, 1)
-    assert row["data_fim"] == dt.date(9999, 12, 31)
-    assert df["vigente_em"][0].startswith("Vigente em")
+    row = df.filter(pl.col("codigo_formatado") == "0101.21.00").row(0, named=True)
+    assert row["codigo_ncm"] == "01012100" and row["quantidade_digitos"] == 8
+    assert row["data_inicio_vigencia"] == dt.date(2022, 4, 1)
+    assert row["data_fim_vigencia"] == dt.date(9999, 12, 31)
+    assert df["descricao_vigencia"][0].startswith("Vigente em")
     assert df.schema["codigo_ncm"] == pl.String
 
 
@@ -203,7 +204,7 @@ def test_lake_rows_equal_sum_of_all_sheets_and_versions_do_not_duplicate(
     raw.mkdir(parents=True)
 
     def rows(n: int) -> list[list[str]]:
-        return [["CO_NCM", "V"]] + [[f"{i:08d}", str(i)] for i in range(n)]
+        return [["CO_NCM", "CO_PAIS"]] + [[f"{i:08d}", str(i)] for i in range(n)]
 
     _xlsx(
         raw / "exp-repetro@20261001.xlsx",

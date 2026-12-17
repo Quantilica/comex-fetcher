@@ -1,5 +1,13 @@
 """Convert raw COMEX Stat trade data and reference tables into the Hive lake.
 
+The Parquet is typed (``quantilica.schema_version`` 2). Each dataset has a column
+contract, packaged as ``contratos/<dataset_id>.columns.toml`` and read by
+:func:`contrato`: it names the lake columns, matches them to the raw headers
+(``nome_na_fonte``; the match ignores case and accents) and says how each one is
+parsed. A raw column the contract does not declare is an error, and so is a value that
+does not parse, beyond the contract's tolerance. CSV and XLSX are read as text; the
+types come from the contract.
+
 Datasets in the Lake:
 - ``exp``, ``imp``, ``exp-mun``, ``imp-mun``, ``exp-nbm``, ``imp-nbm``:
   Trade microdata partitioned by ``ano=<ano>`` (integer).
@@ -16,10 +24,11 @@ import os
 import re
 import shutil
 import tempfile
-import unicodedata
 import zipfile
 from contextlib import ExitStack
 from dataclasses import dataclass, field
+from functools import cache
+from importlib import resources
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -35,7 +44,9 @@ try:
         footer_from_metadata,
         output_id,
     )
+    from quantilica.analytics.schema import DataContract
     from quantilica.core.lake import (
+        SCHEMA_VERSION,
         DatasetDescriptor,
         composite_file_key,
         dataset_lock,
@@ -60,6 +71,10 @@ logger = logging.getLogger(__name__)
 
 SOURCE_ID = "comex"
 
+CONTRACTS_PACKAGE = "comex_fetcher"
+CONTRACTS_DIR = "contratos"
+CONTRACT_SUFFIX = ".columns.toml"
+
 TRADE_DATASETS = frozenset({"exp", "imp", "exp-mun", "imp-mun", "exp-nbm", "imp-nbm"})
 STATIC_DATASETS = frozenset({"auxiliary-tables", "repetro", "validacao", "ncm-vigente"})
 ALL_DATASETS = sorted(TRADE_DATASETS | STATIC_DATASETS)
@@ -82,19 +97,30 @@ REVERSE_ALIASES: dict[str, str] = {
 }
 REVERSE_ALIASES.update({v: k for k, v in DATASET_ALIASES.items()})
 
-#: colunas de código: sempre texto (``CO_NCM`` com zero à esquerda não vira inteiro).
-CODE_COLUMNS = frozenset(
-    {"co_ncm", "co_nbm", "co_sh2", "co_sh4", "co_sh6", "co_urf", "co_pais", "co_mun"}
-    | {"co_unid", "co_via", "co_cuci_item", "co_cgce_3", "co_isic_classe", "co_ppi"}
-    | {"co_ppe", "co_fat_agreg", "co_uf", "sg_uf", "sg_uf_ncm", "sg_uf_nbm"}
-    # tabelas auxiliares: o CSV lê tudo como texto, então as abas do XLSX também
-    # (antes viravam inteiro e a mesma coluna mudava de tipo entre as fontes).
-    | {"co_cgce_n1", "co_cgce_n2", "co_cgce_n3", "co_bloco", "co_mun_geo"}
-    | {"co_cuci_sec", "co_cuci_divisao", "co_cuci_grupo", "co_cuci_sub"}
-    | {"co_isic_secao", "co_isic_divisao", "co_isic_grupo", "co_siit"}
-    | {"co_pais_isoa3", "co_pais_ison3", "co_ncm_secrom"}
-    | {"co_exp_set", "co_exp_subset"}
-)
+
+@cache
+def contrato(dataset_id: str) -> DataContract:
+    """Return the packaged column contract of ``dataset_id`` (cached).
+
+    The contract is ``contratos/<dataset_id>.columns.toml`` inside the package,
+    read through :mod:`importlib.resources` so it also works from a wheel.
+
+    Raises:
+        FileNotFoundError: The dataset has no packaged contract.
+        ContratoInvalido: The contract breaks the rules of a typed contract.
+    """
+    resource = (
+        resources.files(CONTRACTS_PACKAGE)
+        / CONTRACTS_DIR
+        / f"{dataset_id}{CONTRACT_SUFFIX}"
+    )
+    if not resource.is_file():
+        raise FileNotFoundError(
+            f"sem contrato de colunas empacotado para {dataset_id!r}"
+        )
+    return DataContract.from_toml(resource.read_text(encoding="utf-8"))
+
+
 #: dialeto fixo dos CSV do Comex: campos entre aspas duplas, aspa dentro do texto
 #: escrita ``""``. Sem isso o DuckDB deduz o dialeto e, em arquivos com ``;`` ou
 #: aspas no texto (``sh``), deixa as aspas literais e racha as linhas.
@@ -226,35 +252,6 @@ def resolve_year(path: Path) -> int | None:
     if path.parent.name.isdigit() and len(path.parent.name) == 4:
         return int(path.parent.name)
     return None
-
-
-def _snake(name: str) -> str:
-    """Nome de coluna em snake_case ASCII (igual ao do caminho CSV/DuckDB)."""
-    ascii_ = unicodedata.normalize("NFKD", str(name)).encode("ascii", "ignore")
-    return re.sub(r"[^a-z0-9]+", "_", ascii_.decode().lower()).strip("_")
-
-
-def _retype_sheet(df: pl.DataFrame) -> pl.DataFrame:
-    """Normaliza nomes e tipa uma aba lida como texto.
-
-    Colunas de código ficam texto; as demais viram inteiro, ou decimal, só quando
-    **todo** valor converte (nada de perder dado em silêncio).
-    """
-    df = df.rename({c: _snake(c) or f"col_{i}" for i, c in enumerate(df.columns)})
-    out = []
-    for col in df.columns:
-        series = df[col]
-        if col in CODE_COLUMNS or series.dtype != pl.String:
-            out.append(series)
-            continue
-        for dtype in (pl.Int64, pl.Float64):
-            cast = series.cast(dtype, strict=False)
-            if cast.null_count() == series.null_count():
-                out.append(cast)
-                break
-        else:
-            out.append(series)
-    return pl.DataFrame(out)
 
 
 def _repair_quotes_line(line: str, sep: str = ";") -> str:
@@ -417,9 +414,9 @@ def _write_csv(
 
 
 def read_excel_sheets(path: Path) -> dict[str, pl.DataFrame]:
-    """Todas as abas de um XLSX, como texto e depois tipadas por :func:`_retype_sheet`.
+    """Todas as abas de um XLSX, como texto (os tipos vêm do contrato do dataset).
 
-    Abas vazias ficam de fora.
+    Abas vazias ficam de fora. O cabeçalho é o da planilha.
     """
     sheets = pl.read_excel(
         path, sheet_id=0, infer_schema_length=0, raise_if_empty=False
@@ -427,7 +424,7 @@ def read_excel_sheets(path: Path) -> dict[str, pl.DataFrame]:
     if isinstance(sheets, pl.DataFrame):  # versões que devolvem só a 1ª aba
         sheets = {"sheet1": sheets}
     return {
-        name: _retype_sheet(frame)
+        name: frame
         for name, frame in sheets.items()
         if frame.width > 0 and frame.height > 0
     }
@@ -443,32 +440,42 @@ def read_ncm_vigente(path: Path) -> pl.DataFrame:
     rows = payload.get("Nomenclaturas") if isinstance(payload, dict) else None
     if not isinstance(rows, list) or not rows:
         raise ValueError("JSON do Siscomex sem 'Nomenclaturas'")
+    # Cabeçalhos do JSON, em texto; ``codigo_ncm``, ``nivel_digitos`` e as duas
+    # colunas do cabeçalho do arquivo (``Data_Ultima_Atualizacao_NCM``, ``Ato``) são
+    # derivadas aqui. Os tipos vêm do contrato.
     df = pl.DataFrame(rows, infer_schema_length=None).select(
-        pl.col("Codigo").cast(pl.String).alias("codigo"),
+        pl.col("Codigo").cast(pl.String),
         pl.col("Codigo").cast(pl.String).str.replace_all(r"\D", "").alias("codigo_ncm"),
-        pl.col("Descricao").cast(pl.String).alias("descricao"),
-        pl.col("Data_Inicio")
-        .cast(pl.String)
-        .str.to_date("%d/%m/%Y", strict=True)
-        .alias("data_inicio"),
-        pl.col("Data_Fim")
-        .cast(pl.String)
-        .str.to_date("%d/%m/%Y", strict=True)
-        .alias("data_fim"),
-        pl.col("Tipo_Ato_Ini").cast(pl.String).alias("tipo_ato_ini"),
-        pl.col("Numero_Ato_Ini").cast(pl.String).alias("numero_ato_ini"),
-        pl.col("Ano_Ato_Ini").cast(pl.String).alias("ano_ato_ini"),
+        pl.col("Descricao").cast(pl.String),
+        pl.col("Data_Inicio").cast(pl.String),
+        pl.col("Data_Fim").cast(pl.String),
+        pl.col("Tipo_Ato_Ini").cast(pl.String),
+        pl.col("Numero_Ato_Ini").cast(pl.String),
+        pl.col("Ano_Ato_Ini").cast(pl.String),
     )
     return df.with_columns(
         pl.col("codigo_ncm").str.len_chars().cast(pl.Int32).alias("nivel_digitos"),
-        pl.lit(payload.get("Data_Ultima_Atualizacao_NCM")).alias("vigente_em"),
-        pl.lit(payload.get("Ato")).alias("ato"),
+        pl.lit(payload.get("Data_Ultima_Atualizacao_NCM"), dtype=pl.String).alias(
+            "Data_Ultima_Atualizacao_NCM"
+        ),
+        pl.lit(payload.get("Ato"), dtype=pl.String).alias("Ato"),
     )
 
 
 def _first_line(exc: BaseException) -> str:
     message = str(exc).strip()
     return message.splitlines()[0] if message else repr(exc)
+
+
+def _one_line(exc: BaseException, limit: int = 1500) -> str:
+    """The error message on one line, so a cast failure keeps its column and examples.
+
+    The writer's message for a failed cast lists the columns on the lines after the
+    first; keeping only the first would hide which column broke.
+    """
+    parts = [line.strip() for line in str(exc).splitlines() if line.strip()]
+    text = " ".join(parts) if parts else repr(exc)
+    return text if len(text) <= limit else text[: limit - 1] + "…"
 
 
 def _id_de_erro(nome: str) -> str:
@@ -572,6 +579,7 @@ class LakeConverter:
                 if not dataset_id or dataset_id not in allowed:
                     continue
 
+                contract = contrato(dataset_id)
                 is_trade = dataset_id in TRADE_DATASETS
                 part_keys: list[str] = ["ano"] if is_trade else []
                 part_vals: dict[str, Any] = {}
@@ -598,6 +606,7 @@ class LakeConverter:
                             alias=alias,
                             partition_keys=part_keys,
                             partition_types=partition_types_for(part_keys),
+                            schema_version=SCHEMA_VERSION,
                         ),
                         force=force,
                     )
@@ -626,14 +635,22 @@ class LakeConverter:
                     )
                     if dataset_id == "ncm-vigente" or suffix == ".csv":
                         if writer.is_current(
-                            path, partitions=part_vals, file_key_name=aux_key
+                            path,
+                            partitions=part_vals,
+                            file_key_name=aux_key,
+                            contract=contract,
                         ):
                             if aux_key is not None:
                                 _drop_server_named_aux(writer, aux_key, result)
                             result.skipped += 1
                             continue
-                    elif suffix in {".xlsx", ".zip"} and writer.origin_complete(path):
-                        result.skipped += len(writer.origin_outputs(path) or ()) or 1
+                    elif suffix in {".xlsx", ".zip"} and writer.origin_complete(
+                        path, contract_version=contract.version
+                    ):
+                        outputs = writer.origin_outputs(
+                            path, contract_version=contract.version
+                        )
+                        result.skipped += len(outputs or ()) or 1
                         continue
 
                     if dataset_id == "ncm-vigente":
@@ -642,6 +659,7 @@ class LakeConverter:
                             read_ncm_vigente(path),
                             path,
                             partitions=part_vals,
+                            contract=contract,
                             converter=tag,
                         )
                         statuses = [written.status]
@@ -658,6 +676,7 @@ class LakeConverter:
                                 file_key_name=aux_key,
                                 separator=";",
                                 encoding="latin-1",
+                                contract=contract,
                                 converter=tag,
                                 **CSV_DIALECT,
                             )
@@ -665,17 +684,21 @@ class LakeConverter:
                         if aux_key is not None:
                             _drop_server_named_aux(writer, aux_key, result)
                     elif suffix == ".xlsx":
-                        statuses = self._write_sheets(writer, path, part_vals, tag)
+                        statuses = self._write_sheets(
+                            writer, path, part_vals, tag, contract
+                        )
                     elif suffix == ".zip":
-                        statuses = self._write_zip(writer, path, part_vals, tag)
+                        statuses = self._write_zip(
+                            writer, path, part_vals, tag, contract
+                        )
                     else:
                         result.errors.append(f"{path.name}: formato não suportado")
                         continue
                 except (SoftErrorPayloadError, LakeError, OSError, duckdb.Error) as exc:
-                    result.errors.append(f"{path.name}: {_first_line(exc)}")
+                    result.errors.append(f"{path.name}: {_one_line(exc)}")
                     continue
                 except Exception as exc:  # noqa: BLE001 - erro contado por arquivo
-                    result.errors.append(f"{path.name}: {_first_line(exc)}")
+                    result.errors.append(f"{path.name}: {_one_line(exc)}")
                     continue
 
                 for status in statuses:
@@ -688,7 +711,11 @@ class LakeConverter:
 
     @staticmethod
     def _write_sheets(
-        writer: LakeWriter, path: Path, part_vals: dict[str, Any], tag: str
+        writer: LakeWriter,
+        path: Path,
+        part_vals: dict[str, Any],
+        tag: str,
+        contract: DataContract,
     ) -> list[str]:
         """Uma escrita por aba, com chave composta ``<arquivo>__<aba>``."""
         sheets = read_excel_sheets(path)
@@ -703,6 +730,7 @@ class LakeConverter:
                 path,
                 partitions=part_vals,
                 file_key_name=composite_file_key(path, name),
+                contract=contract,
                 converter=tag,
                 origin_outputs=outputs,
             ).status
@@ -755,7 +783,11 @@ class LakeConverter:
 
     @staticmethod
     def _write_zip(
-        writer: LakeWriter, path: Path, part_vals: dict[str, Any], tag: str
+        writer: LakeWriter,
+        path: Path,
+        part_vals: dict[str, Any],
+        tag: str,
+        contract: DataContract,
     ) -> list[str]:
         """Converte cada membro CSV/XLSX do ZIP, em streaming para disco.
 
@@ -794,6 +826,7 @@ class LakeConverter:
                             src_origin=path,
                             separator=";",
                             encoding="latin-1",
+                            contract=contract,
                             converter=tag,
                             origin_outputs=outputs,
                             **CSV_DIALECT,
@@ -809,6 +842,7 @@ class LakeConverter:
                                     file_key_name=composite_file_key(
                                         path, f"{info.filename}__{sheet}"
                                     ),
+                                    contract=contract,
                                     converter=tag,
                                     origin_outputs=outputs,
                                 ).status

@@ -40,11 +40,15 @@ def _sidecar(path: Path) -> None:
     )
 
 
-def _xlsx(path: Path, abas: tuple[str, ...] = ("SIIT",)) -> None:
+def _xlsx(
+    path: Path,
+    abas: tuple[str, ...] = ("SIIT",),
+    colunas: tuple[str, str] = ("CO_SIIT", "NO_SIIT"),
+) -> None:
     wb = xlsxwriter.Workbook(str(path))
     for nome in abas:
         ws = wb.add_worksheet(nome)
-        ws.write_row(0, 0, ["CO_SIIT", "NO_SIIT"])
+        ws.write_row(0, 0, list(colunas))
         ws.write_row(1, 0, [1, "Alimentos"])
     wb.close()
 
@@ -64,10 +68,10 @@ def _bruto(tmp_path: Path) -> Path:
 
     z = raw / "repetro" / "repetro@20261006.zip"
     membro = tmp_path / "m.xlsx"
-    _xlsx(membro)
+    _xlsx(membro, colunas=("CO_NCM", "CO_PAIS"))
     with zipfile.ZipFile(z, "w") as zf:
-        zf.writestr("a.csv", '"CO_X";"NO_X"\n"1";"um"\n')
-        zf.writestr("b.csv", '"CO_X";"NO_X"\n"2";"dois"\n')
+        zf.writestr("a.csv", '"CO_NCM";"CO_PAIS"\n"1";"um"\n')
+        zf.writestr("b.csv", '"CO_NCM";"CO_PAIS"\n"2";"dois"\n')
         zf.write(membro, "c.xlsx")
     _sidecar(z)
 
@@ -185,7 +189,7 @@ def test_zip_alterado_reconverte(tmp_path: Path, acessos: list[str]) -> None:
     converter.convert(raw, lake, datasets=["repetro"])
     z = raw / "repetro" / "repetro@20261006.zip"
     with zipfile.ZipFile(z, "w") as zf:
-        zf.writestr("a.csv", '"CO_X";"NO_X"\n"1";"um"\n"9";"nove"\n')
+        zf.writestr("a.csv", '"CO_NCM";"CO_PAIS"\n"1";"um"\n"9";"nove"\n')
     _sidecar(z)
 
     acessos.clear()
@@ -322,7 +326,7 @@ def test_membro_nao_tabular_de_mesmo_stem_nao_satisfaz_a_declaracao(
     raw.mkdir(parents=True)
     z = raw / "repetro@20261006.zip"
     with zipfile.ZipFile(z, "w") as zf:
-        zf.writestr("a.csv", '"CO_X";"NO_X"\n"1";"um"\n')
+        zf.writestr("a.csv", '"CO_NCM";"CO_PAIS"\n"1";"um"\n')
         zf.writestr("a.txt", "oi")
     _sidecar(z)
     for _ in range(3):
@@ -339,7 +343,7 @@ def test_xlsx_ilegivel_de_mesmo_stem_de_csv_nao_satisfaz_a_declaracao(
     raw.mkdir(parents=True)
     z = raw / "repetro@20261006.zip"
     with zipfile.ZipFile(z, "w") as zf:
-        zf.writestr("a.csv", '"CO_X";"NO_X"\n"1";"um"\n')
+        zf.writestr("a.csv", '"CO_NCM";"CO_PAIS"\n"1";"um"\n')
         zf.writestr("a.xlsx", "não é uma planilha")
     _sidecar(z)
     for _ in range(3):

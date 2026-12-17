@@ -1,0 +1,79 @@
+# Contrato de colunas do dataset comex/ncm-vigente.
+# Lido por comex_fetcher.lake.contrato(); descreve os arquivos do Comex Stat e o Parquet tipado que o conversor grava.
+
+[dataset]
+id = "ncm-vigente"
+contract_version = 2
+colunas_extras = "erro"
+
+[[coluna]]
+nome = "codigo_formatado"
+nome_na_fonte = ["Codigo"]
+tipo = "string"
+obrigatoria = true
+chave_cruzamento = true
+descricao = "Código da nomenclatura com pontos, em qualquer nível (por exemplo `01`, `01.01`, `0101.2`, `0101.21.00`)."
+
+[[coluna]]
+nome = "codigo_ncm"
+nome_na_fonte = ["codigo_ncm"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "`codigo_formatado` sem os pontos, para cruzar com `codigo_ncm` dos dados de comércio quando tem 8 dígitos (2 a 8 dígitos). Coluna que o conversor deriva de `Codigo`."
+
+[[coluna]]
+nome = "descricao_ncm"
+nome_na_fonte = ["Descricao"]
+tipo = "string"
+descricao = "Descrição do código na NCM."
+
+[[coluna]]
+nome = "data_inicio_vigencia"
+nome_na_fonte = ["Data_Inicio"]
+tipo = "date"
+formato = "dmy"
+descricao = "Início de vigência do código (no JSON, `DD/MM/AAAA`)."
+
+[[coluna]]
+nome = "data_fim_vigencia"
+nome_na_fonte = ["Data_Fim"]
+tipo = "date"
+formato = "dmy"
+descricao = "Fim de vigência do código; `9999-12-31` quando o código segue vigente."
+
+[[coluna]]
+nome = "tipo_ato_inicial"
+nome_na_fonte = ["Tipo_Ato_Ini"]
+tipo = "string"
+descricao = "Tipo do ato que iniciou a vigência (`Res Gecex`, `Res Camex`...)."
+
+[[coluna]]
+nome = "numero_ato_inicial"
+nome_na_fonte = ["Numero_Ato_Ini"]
+tipo = "string"
+descricao = "Número do ato que iniciou a vigência; texto, não número."
+
+[[coluna]]
+nome = "ano_ato_inicial"
+nome_na_fonte = ["Ano_Ato_Ini"]
+tipo = "string"
+descricao = "Ano do ato que iniciou a vigência (AAAA), como a fonte publica."
+
+[[coluna]]
+nome = "quantidade_digitos"
+nome_na_fonte = ["nivel_digitos"]
+tipo = "int32"
+unidade = "dígitos"
+descricao = "Número de dígitos de `codigo_ncm` (2 a 8). Coluna que o conversor deriva."
+
+[[coluna]]
+nome = "descricao_vigencia"
+nome_na_fonte = ["Data_Ultima_Atualizacao_NCM", "vigente_em"]
+tipo = "string"
+descricao = "Data a que o arquivo se refere, no texto do JSON (por exemplo `Vigente em 05/11/2026`), repetida em todas as linhas."
+
+[[coluna]]
+nome = "descricao_ato"
+nome_na_fonte = ["Ato"]
+tipo = "string"
+descricao = "Ato que institui a versão vigente da NCM (por exemplo `Resolução Gecex nº 926/2026`), repetido em todas as linhas."

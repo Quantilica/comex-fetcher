@@ -1,0 +1,59 @@
+# Contrato de colunas do dataset comex/repetro.
+# Lido por comex_fetcher.lake.contrato(); descreve os arquivos do Comex Stat e o Parquet tipado que o conversor grava.
+
+[dataset]
+id = "repetro"
+contract_version = 2
+colunas_extras = "erro"
+
+[[coluna]]
+nome = "ano"
+nome_na_fonte = ["CO_ANO"]
+tipo = "int32"
+chave_cruzamento = true
+descricao = "Ano de referência."
+
+[[coluna]]
+nome = "mes"
+nome_na_fonte = ["CO_MES"]
+tipo = "int32"
+chave_cruzamento = true
+descricao = "Mês de referência (1 a 12)."
+
+[[coluna]]
+nome = "codigo_ncm"
+nome_na_fonte = ["CO_NCM"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Código da mercadoria na NCM, com 8 dígitos; liga à tabela auxiliar `ncm`."
+
+[[coluna]]
+nome = "codigo_pais"
+nome_na_fonte = ["CO_PAIS"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Código do país (destino na exportação, origem na importação, por analogia com os dados principais; a fonte não descreve), com 3 dígitos."
+
+[[coluna]]
+nome = "valor_fob_usd"
+nome_na_fonte = ["VL_FOB"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "US$ (não confirmado pela fonte)"
+descricao = "Valor FOB, em dólares (por analogia com os dados principais; a fonte não informa a moeda). Na exportação a planilha traz ruído de ponto flutuante (`39253297.770000003`), por isso a coluna é `float64`."
+
+[[coluna]]
+nome = "peso_liquido_kg"
+nome_na_fonte = ["KG_LIQUIDO"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "kg"
+descricao = "Peso líquido, em quilogramas; na exportação a planilha traz casas decimais."
+
+[[coluna]]
+nome = "quantidade_estatistica"
+nome_na_fonte = ["QT_ESTAT"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "unidade estatística da NCM"
+descricao = "Quantidade estatística, na unidade estatística da NCM (a planilha não traz o código da unidade); na exportação a planilha traz casas decimais."

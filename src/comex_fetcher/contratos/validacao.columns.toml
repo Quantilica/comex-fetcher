@@ -1,0 +1,63 @@
+# Contrato de colunas do dataset comex/validacao.
+# Lido por comex_fetcher.lake.contrato(); descreve os arquivos do Comex Stat e o Parquet tipado que o conversor grava.
+
+[dataset]
+id = "validacao"
+contract_version = 2
+colunas_extras = "erro"
+
+[[coluna]]
+nome = "nome_arquivo"
+nome_na_fonte = ["ARQUIVO"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Nome do arquivo anual de dados a que a linha se refere (por exemplo `EXP_1997.csv`, `IMP_2026_MUN.csv`)."
+
+[[coluna]]
+nome = "ano"
+nome_na_fonte = ["CO_ANO"]
+tipo = "int32"
+chave_cruzamento = true
+descricao = "Ano do arquivo de dados."
+
+[[coluna]]
+nome = "soma_quantidade_estatistica"
+nome_na_fonte = ["QT_ESTAT"]
+tipo = "int64"
+unidade = "unidade estatística (mista)"
+descricao = "Soma de `quantidade_estatistica` do arquivo; só nas tabelas por NCM. Soma de quantidades em unidades diferentes, sem significado físico."
+
+[[coluna]]
+nome = "soma_peso_liquido_kg"
+nome_na_fonte = ["KG_LIQUIDO"]
+tipo = "int64"
+unidade = "kg"
+descricao = "Soma de `peso_liquido_kg` do arquivo."
+
+[[coluna]]
+nome = "soma_valor_fob_usd"
+nome_na_fonte = ["VL_FOB"]
+tipo = "int64"
+unidade = "US$"
+descricao = "Soma de `valor_fob_usd` do arquivo."
+
+[[coluna]]
+nome = "soma_valor_frete_usd"
+nome_na_fonte = ["VL_FRETE"]
+tipo = "int64"
+unidade = "US$ (não confirmado pela fonte)"
+descricao = "Soma de `valor_frete_usd` do arquivo; só na importação por NCM."
+
+[[coluna]]
+nome = "soma_valor_seguro_usd"
+nome_na_fonte = ["VL_SEGURO"]
+tipo = "int64"
+unidade = "US$ (não confirmado pela fonte)"
+descricao = "Soma de `valor_seguro_usd` do arquivo; só na importação por NCM."
+
+[[coluna]]
+nome = "quantidade_linhas"
+nome_na_fonte = ["NUMERO_LINHAS"]
+tipo = "int64"
+unidade = "linhas"
+descricao = "Número de linhas de dados do arquivo, sem o cabeçalho."

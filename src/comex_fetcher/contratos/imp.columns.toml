@@ -1,0 +1,96 @@
+# Contrato de colunas do dataset comex/imp.
+# Lido por comex_fetcher.lake.contrato(); descreve os arquivos do Comex Stat e o Parquet tipado que o conversor grava.
+
+[dataset]
+id = "imp"
+contract_version = 2
+colunas_extras = "erro"
+
+[[coluna]]
+nome = "ano"
+nome_na_fonte = ["CO_ANO"]
+tipo = "int32"
+chave_cruzamento = true
+descricao = "Ano de referência do registro. É igual ao ano da partição `ano` (que vem do nome do arquivo), por isso a coluna não é gravada no Parquet."
+
+[[coluna]]
+nome = "mes"
+nome_na_fonte = ["CO_MES"]
+tipo = "int32"
+chave_cruzamento = true
+descricao = "Mês de referência do registro (1 a 12); a fonte publica com dois dígitos (`01`)."
+
+[[coluna]]
+nome = "codigo_ncm"
+nome_na_fonte = ["CO_NCM"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Código da mercadoria na Nomenclatura Comum do Mercosul (NCM), com 8 dígitos e zeros à esquerda; liga à tabela auxiliar `ncm`."
+
+[[coluna]]
+nome = "codigo_unidade_estatistica"
+nome_na_fonte = ["CO_UNID"]
+tipo = "string"
+descricao = "Código da unidade estatística da NCM, na qual `quantidade_estatistica` é medida (2 dígitos, `10` a `24`); liga à tabela auxiliar `unidade`."
+
+[[coluna]]
+nome = "codigo_pais"
+nome_na_fonte = ["CO_PAIS"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Código do país de origem da mercadoria, com 3 dígitos e zeros à esquerda; liga à tabela auxiliar `pais`."
+
+[[coluna]]
+nome = "sigla_uf"
+nome_na_fonte = ["SG_UF_NCM"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Sigla da UF de origem (exportação) ou destino (importação) do produto, segundo a página do Comex Stat; aceita também códigos que não são UF (`ND` = não declarada, `EX`, `CB`...)."
+
+[[coluna]]
+nome = "codigo_via"
+nome_na_fonte = ["CO_VIA"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Código da via de transporte (2 dígitos, `00` a `15` e `99`); liga à tabela auxiliar `via`."
+
+[[coluna]]
+nome = "codigo_urf"
+nome_na_fonte = ["CO_URF"]
+tipo = "string"
+descricao = "Código da Unidade da Receita Federal de embarque (exportação) ou desembarque (importação), com 7 dígitos; liga à tabela auxiliar `urf`."
+
+[[coluna]]
+nome = "quantidade_estatistica"
+nome_na_fonte = ["QT_ESTAT"]
+tipo = "int64"
+unidade = "unidade estatística da NCM"
+descricao = "Quantidade estatística, na unidade de `codigo_unidade_estatistica`; zero quando a quantidade não se aplica ou não foi informada."
+
+[[coluna]]
+nome = "peso_liquido_kg"
+nome_na_fonte = ["KG_LIQUIDO"]
+tipo = "int64"
+unidade = "kg"
+descricao = "Peso líquido da mercadoria, em quilogramas inteiros (a fonte publica sem casas decimais)."
+
+[[coluna]]
+nome = "valor_fob_usd"
+nome_na_fonte = ["VL_FOB"]
+tipo = "int64"
+unidade = "US$"
+descricao = "Valor FOB da operação, em dólares dos Estados Unidos inteiros (a fonte publica sem casas decimais)."
+
+[[coluna]]
+nome = "valor_frete_usd"
+nome_na_fonte = ["VL_FRETE"]
+tipo = "int64"
+unidade = "US$ (não confirmado pela fonte)"
+descricao = "Valor do frete; a fonte não descreve o campo nem informa a moeda (a mesma dos demais valores, dólares, por analogia), em unidades inteiras."
+
+[[coluna]]
+nome = "valor_seguro_usd"
+nome_na_fonte = ["VL_SEGURO"]
+tipo = "int64"
+unidade = "US$ (não confirmado pela fonte)"
+descricao = "Valor do seguro; a fonte não descreve o campo nem informa a moeda (a mesma dos demais valores, dólares, por analogia), em unidades inteiras."

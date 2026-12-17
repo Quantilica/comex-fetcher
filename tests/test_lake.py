@@ -276,14 +276,14 @@ def test_convert_end_to_end(tmp_path: Path) -> None:
     assert df_exp.height == 2
     assert "ano" in df_exp.columns
     assert df_exp["ano"][0] == 2023
-    assert "vl_fob" in df_exp.columns
+    assert "valor_fob_usd" in df_exp.columns
 
     # Verify auxiliary table in lake
     aux_lake = lake_dir / SOURCE_ID / "auxiliary-tables"
     assert check_dataset(aux_lake) == []
     df_aux = scan_dataset(aux_lake).collect()
     assert df_aux.height == 1
-    assert "co_ncm" in df_aux.columns
+    assert "codigo_ncm" in df_aux.columns
 
     # Second pass skips
     res2 = converter.convert(raw_dir, lake_dir)
@@ -334,7 +334,7 @@ def test_convert_nbm_and_code_columns(tmp_path: Path) -> None:
     df = scan_dataset(nbm_lake).collect()
     assert df.height == 1
     assert df["ano"][0] == 1994
-    assert df["co_nbm"][0] == "01010101"
+    assert df["codigo_nbm"][0] == "01010101"
 
 
 def test_reject_soft_206_php(tmp_path: Path) -> None:
@@ -416,7 +416,7 @@ def test_csv_with_unclosed_quote_keeps_every_line(tmp_path: Path) -> None:
     assert check_dataset(dataset) == []
     df = scan_dataset(dataset).collect()
     assert df.height == 3004  # nenhuma linha perdida nem unida
-    by_code = dict(zip(df["co_ncm"], df["no_ncm_por"], strict=True))
+    by_code = dict(zip(df["codigo_ncm"], df["nome_ncm"], strict=True))
     assert by_code["99999999"] == "Cavalo"
     assert by_code["99999998"] == 'Cavalo "puro" sangue'
     assert by_code["99999997"] == 'Tubo de 5" de diametro'
@@ -451,13 +451,20 @@ def test_sh_csv_com_ponto_e_virgula_e_aspas_no_texto(tmp_path: Path) -> None:
     res = converter.convert(tmp_path / "raw", tmp_path / "lake")
     assert (res.converted, res.errors) == (1, [])
     df = scan_dataset(tmp_path / "lake" / SOURCE_ID / "auxiliary-tables").collect()
-    assert df.columns == ["co_sh6", "no_sh6_ing", "co_sh2", "no_sh2_ing"]
+    # O dataset tem um contrato só: as colunas das outras tabelas ficam nulas.
+    preenchidas = [c for c in df.columns if df[c].null_count() < df.height]
+    assert preenchidas == [
+        "codigo_sh6",
+        "nome_sh6_ingles",
+        "codigo_sh2",
+        "nome_sh2_ingles",
+    ]
     assert df.height == 3003
-    linha = df.filter(pl.col("co_sh6") == "010110").row(0, named=True)
-    assert linha["no_sh6_ing"] == 'Pure-bred "gallipavos" horses'
-    assert linha["no_sh2_ing"] == "Live animals; Animal products"
+    linha = df.filter(pl.col("codigo_sh6") == "010110").row(0, named=True)
+    assert linha["nome_sh6_ingles"] == 'Pure-bred "gallipavos" horses'
+    assert linha["nome_sh2_ingles"] == "Live animals; Animal products"
     assert not any(c.startswith("column") for c in df.columns)
-    assert not df["no_sh2_ing"].str.starts_with('"').any()
+    assert not df["nome_sh2_ingles"].str.starts_with('"').any()
 
 
 def test_codigos_das_abas_do_xlsx_ficam_texto_como_no_csv(tmp_path: Path) -> None:
@@ -478,9 +485,9 @@ def test_codigos_das_abas_do_xlsx_ficam_texto_como_no_csv(tmp_path: Path) -> Non
     dataset = tmp_path / "lake" / SOURCE_ID / "auxiliary-tables"
     aba = pl.read_parquet(dataset / "tabelas-auxiliares__siit.parquet")
     csv = pl.read_parquet(dataset / "siit.parquet")
-    assert aba.schema["co_siit"] == csv.schema["co_siit"] == pl.String
-    assert aba.schema["co_pais_ison3"] == pl.String
-    assert aba["co_siit"][0] == "1"
+    assert aba.schema["codigo_siit"] == csv.schema["codigo_siit"] == pl.String
+    assert aba.schema["codigo_pais_iso_numerico"] == pl.String
+    assert aba["codigo_siit"][0] == "1"
 
 
 def test_csv_com_aspa_solta_na_amostra_e_reparado_sem_perder_linha(
@@ -498,7 +505,7 @@ def test_csv_com_aspa_solta_na_amostra_e_reparado_sem_perder_linha(
     assert (res.converted, res.errors) == (1, [])
     df = scan_dataset(tmp_path / "lake" / SOURCE_ID / "auxiliary-tables").collect()
     assert df.height == 60
-    assert df.filter(pl.col("co_ppe") == "9001")["no_ppe"][0] == (
+    assert df.filter(pl.col("codigo_ppe") == "9001")["nome_ppe"][0] == (
         'Paineis oriented strand board" (OSB)'
     )
 
@@ -543,7 +550,7 @@ def test_server_names_do_not_duplicate_partitions(tmp_path: Path) -> None:
     ]
     df = scan_dataset(mun_lake).collect().sort("ano")
     assert df["ano"].to_list() == [2023, 2024]
-    assert df["vl_fob"].cast(pl.Int64).to_list() == [1000, 2000]
+    assert df["valor_fob_usd"].to_list() == [1000, 2000]
 
     nbm_lake = lake_dir / SOURCE_ID / "exp-nbm"
     df_nbm = scan_dataset(nbm_lake).collect()
