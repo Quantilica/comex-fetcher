@@ -23,7 +23,7 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = [
-    "quantilica-core>=0.19.0",
+    "quantilica-core>=0.38.0",
 ]
 
 [project.urls]
@@ -39,11 +39,10 @@ analysis = [
     "duckdb>=1.0.0",
     "fastexcel>=0.11",
     "polars>=1.0.0",
-    # PENDENTE (release): o conversor usa o contrato de colunas tipado
-    # (DataContract.from_toml, write_duckdb(contract=) e write_polars(contract=)), que
-    # ainda não está numa versão publicada do quantilica-analytics; subir este piso (e o
-    # do quantilica-core, por SCHEMA_VERSION) para a versão que o trouxer.
-    "quantilica-analytics>=0.16.0",
+    # O conversor usa o contrato de colunas tipado (DataContract.from_toml,
+    # write_duckdb(contract=) e write_polars(contract=)) e depende da omissão da coluna
+    # do contrato que a fonte não traz, no quantilica-analytics 0.24.0.
+    "quantilica-analytics>=0.24.0",
 ]
 
 [project.entry-points."quantilica.fetchers"]
@@ -61,7 +60,7 @@ dev = [
     "quantilica-cli>=0.30.0",
     "pytest-cov>=7.1",
     "xlsxwriter>=3.0",
-    "quantilica-core[docs]>=0.19.0",
+    "quantilica-core[docs]>=0.38.0",
 ]
 
 [tool.uv]
