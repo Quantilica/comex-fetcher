@@ -325,7 +325,11 @@ def test_validation_totals_are_int64(tmp_path: Path) -> None:
     assert row["nome_arquivo"] == "EXP_1997.csv"
     assert row["ano"] == 1997
     assert row["soma_valor_fob_usd"] == 52_947_495_532
-    assert row["soma_valor_frete_usd"] is None  # só na importação por NCM
+    # só na importação por NCM: não é gravada, consta em missing_columns
+    assert "soma_valor_frete_usd" not in row
+    assert "soma_valor_frete_usd" in json.loads(
+        pq.read_schema(parquet).metadata[b"quantilica.missing_columns"]
+    )
     assert row["quantidade_linhas"] == 529_815
 
 
@@ -414,7 +418,12 @@ def test_auxiliary_xlsx_index_sheet_and_table_sheet(tmp_path: Path) -> None:
     pa_ = por_aba["tabelas-auxiliares__pais"]
     assert (pa_["codigo_pais"], pa_["codigo_pais_iso_numerico"]) == ("013", "004")
     assert pa_["nome_pais"] == "Afeganistão"
-    assert pa_["codigo_ncm"] is None  # coluna de outra tabela do mesmo dataset
+    # coluna de outra tabela do mesmo dataset: não é gravada, consta em missing_columns
+    assert "codigo_ncm" not in pa_
+    pais_parquet = dataset / "tabelas-auxiliares__pais.parquet"
+    assert "codigo_ncm" in json.loads(
+        pq.read_schema(pais_parquet).metadata[b"quantilica.missing_columns"]
+    )
 
 
 def test_ncm_vigente_is_typed(tmp_path: Path) -> None:

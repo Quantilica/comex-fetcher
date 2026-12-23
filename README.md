@@ -139,7 +139,7 @@ Cada dataset tem um contrato de colunas, um arquivo `contratos/<dataset_id>.colu
 
 - Uma coluna nova no arquivo da fonte **faz a conversão do arquivo falhar**, com o nome da coluna na mensagem: declare-a no contrato (e suba `contract_version`) antes de reconverter.
 - Um valor que não converte para o tipo derruba o arquivo quando passa de 0,1% das linhas; abaixo disso vira nulo e é contado no rodapé.
-- `auxiliary-tables` tem um contrato só para as 20 tabelas e as abas do XLSX: cada Parquet traz as 110 colunas, e só as da própria tabela têm valor.
+- `auxiliary-tables` tem um contrato só para as 20 tabelas e as abas do XLSX: cada Parquet grava só as colunas da própria tabela; as outras do contrato ficam em `quantilica.missing_columns` no rodapé, sem coluna nula.
 - Nas colunas de texto de `auxiliary-tables` (e na descrição de `ncm-vigente`) o contrato declara `limpeza = "aparar"`: os espaços das pontas, como o preenchimento de largura fixa de `sigla_unidade_estatistica` (`KGL  `), não vão para o lake.
 - Mudar o contrato (versão ou conteúdo) faz o próximo `convert` reconverter os arquivos, sem `--force`.
 
