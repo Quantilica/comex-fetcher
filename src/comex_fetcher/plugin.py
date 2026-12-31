@@ -10,6 +10,7 @@ from typing import Any
 from quantilica.cli.sdk import PENDING_PUBLICATION_KEY, FetcherApp
 from quantilica.core.exceptions import CorruptPayloadError
 from quantilica.core.http import HttpStatusError
+from quantilica.core.lazy_convert import lazy_lake_convert
 from quantilica.core.registry import FetcherInfo
 from quantilica.core.storage import expected_format_for_path
 from quantilica.core.sync import FreshnessPolicy
@@ -143,23 +144,11 @@ fetcher = ComexFetcherApp(
 )
 
 
-def convert(
-    input_dir: Path,
-    lake_dir: Path,
-    *,
-    dataset: list[str] | None = None,
-    force: bool = False,
-) -> Any:
-    """Converte arquivos brutos do COMEX para o lake Hive (Parquet)."""
-    try:
-        from comex_fetcher import lake
-    except ImportError as exc:
-        raise ImportError(
-            "Conversão para o lake requer o extra 'analysis'. "
-            "Instale com: quantilica install comex --extra analysis"
-        ) from exc
-
-    return lake.converter.convert(input_dir, lake_dir, datasets=dataset, force=force)
+convert = lazy_lake_convert(
+    "comex_fetcher",
+    install_name="comex",
+    doc="Converte arquivos brutos do COMEX para o lake Hive (Parquet).",
+)
 
 
 fetcher.command_convert(convert)

@@ -26,9 +26,6 @@ import shutil
 import tempfile
 import zipfile
 from contextlib import ExitStack
-from dataclasses import dataclass, field
-from functools import cache
-from importlib import resources
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -39,11 +36,13 @@ try:
     from pyarrow import ArrowException
     from quantilica.analytics.lake import (
         META_FILE_KEY,
+        ConvertResult,
         LakeError,
         LakeWriter,
         footer_from_metadata,
         output_id,
     )
+    from quantilica.analytics.lake_comum import load_packaged_contract, one_line
     from quantilica.analytics.schema import DataContract
     from quantilica.core.lake import (
         SCHEMA_VERSION,
@@ -72,8 +71,6 @@ logger = logging.getLogger(__name__)
 SOURCE_ID = "comex"
 
 CONTRACTS_PACKAGE = "comex_fetcher"
-CONTRACTS_DIR = "contratos"
-CONTRACT_SUFFIX = ".columns.toml"
 
 TRADE_DATASETS = frozenset({"exp", "imp", "exp-mun", "imp-mun", "exp-nbm", "imp-nbm"})
 STATIC_DATASETS = frozenset({"auxiliary-tables", "repetro", "validacao", "ncm-vigente"})
@@ -98,7 +95,6 @@ REVERSE_ALIASES: dict[str, str] = {
 REVERSE_ALIASES.update({v: k for k, v in DATASET_ALIASES.items()})
 
 
-@cache
 def contrato(dataset_id: str) -> DataContract:
     """Return the packaged column contract of ``dataset_id`` (cached).
 
@@ -109,16 +105,7 @@ def contrato(dataset_id: str) -> DataContract:
         FileNotFoundError: The dataset has no packaged contract.
         ContratoInvalido: The contract breaks the rules of a typed contract.
     """
-    resource = (
-        resources.files(CONTRACTS_PACKAGE)
-        / CONTRACTS_DIR
-        / f"{dataset_id}{CONTRACT_SUFFIX}"
-    )
-    if not resource.is_file():
-        raise FileNotFoundError(
-            f"sem contrato de colunas empacotado para {dataset_id!r}"
-        )
-    return DataContract.from_toml(resource.read_text(encoding="utf-8"))
+    return load_packaged_contract(CONTRACTS_PACKAGE, dataset_id)
 
 
 #: dialeto fixo dos CSV do Comex: campos entre aspas duplas, aspa dentro do texto
@@ -146,21 +133,6 @@ _SERVER_TRADE_NAME = re.compile(
 _AUX_SERVER_NAMES: dict[str, str] = {
     server.lower(): table_id for table_id, server in AUX_TABLES.items()
 }
-
-
-@dataclass
-class ConvertResult:
-    """Counts of a conversion run; ``errors`` holds one message per failure.
-
-    ``warnings`` lists what the run did beyond converting: the Parquets of an
-    auxiliary table written under the server's file name (``PAIS.parquet``) that were
-    removed because the table now has the fetcher's key (``pais.parquet``).
-    """
-
-    converted: int = 0
-    skipped: int = 0
-    errors: list[str] = field(default_factory=list)
-    warnings: list[str] = field(default_factory=list)
 
 
 def _folder_dataset(name: str) -> str | None:
@@ -467,17 +439,6 @@ def _first_line(exc: BaseException) -> str:
     return message.splitlines()[0] if message else repr(exc)
 
 
-def _one_line(exc: BaseException, limit: int = 1500) -> str:
-    """The error message on one line, so a cast failure keeps its column and examples.
-
-    The writer's message for a failed cast lists the columns on the lines after the
-    first; keeping only the first would hide which column broke.
-    """
-    parts = [line.strip() for line in str(exc).splitlines() if line.strip()]
-    text = " ".join(parts) if parts else repr(exc)
-    return text if len(text) <= limit else text[: limit - 1] + "…"
-
-
 def _id_de_erro(nome: str) -> str:
     """Id declarado para o que não vira saída: nunca é uma chave real do lake."""
     return f"!erro/{nome}"
@@ -695,10 +656,10 @@ class LakeConverter:
                         result.errors.append(f"{path.name}: formato não suportado")
                         continue
                 except (SoftErrorPayloadError, LakeError, OSError, duckdb.Error) as exc:
-                    result.errors.append(f"{path.name}: {_one_line(exc)}")
+                    result.errors.append(f"{path.name}: {one_line(exc)}")
                     continue
                 except Exception as exc:  # noqa: BLE001 - erro contado por arquivo
-                    result.errors.append(f"{path.name}: {_one_line(exc)}")
+                    result.errors.append(f"{path.name}: {one_line(exc)}")
                     continue
 
                 for status in statuses:
