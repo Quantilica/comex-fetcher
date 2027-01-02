@@ -423,6 +423,47 @@ def test_csv_with_unclosed_quote_keeps_every_line(tmp_path: Path) -> None:
     assert by_code["99999996"] == "Normal"
 
 
+def test_csv_com_quebra_de_linha_no_texto_e_um_registro_so(tmp_path: Path) -> None:
+    """Campo que continua na linha seguinte (ncm@20261204.csv) não vira outra linha."""
+    aux = tmp_path / "raw" / "auxiliary-tables"
+    aux.mkdir(parents=True)
+    bad = (
+        _NCM_HEAD
+        + _NCM_GOOD
+        + '"99999999";"10";"\r\nOther palm oils"\r\n'  # só a aspa de abertura
+        + '"99999998";"10";"Hilado \r\r\ncrudo; sencillo \r\r\ntorsion"\r\n'
+        + '"99999997";"10";"Cavalo\n'  # aspa que nunca fecha
+        + '"99999996";"10";"Normal"\n'
+    )
+    (aux / "ncm@20261204.csv").write_bytes(bad.encode("latin-1"))
+
+    res = converter.convert(tmp_path / "raw", tmp_path / "lake")
+
+    assert (res.converted, res.errors) == (1, [])
+    df = scan_dataset(tmp_path / "lake" / SOURCE_ID / "auxiliary-tables").collect()
+    assert df.height == 3004
+    nomes = dict(zip(df["codigo_ncm"], df["nome_ncm"], strict=True))
+    assert nomes["99999999"] == "Other palm oils"
+    assert nomes["99999998"].split() == "Hilado crudo; sencillo torsion".split()
+    assert nomes["99999997"] == "Cavalo"
+    assert nomes["99999996"] == "Normal"
+
+
+def test_auxiliares_gravadas_antes_da_correcao_sao_reconvertidas(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from comex_fetcher import lake as lake_mod
+
+    aux = tmp_path / "raw" / "auxiliary-tables"
+    aux.mkdir(parents=True)
+    (aux / "ncm@20261204.csv").write_text(_NCM_HEAD + _NCM_GOOD, encoding="latin-1")
+    with monkeypatch.context() as m:
+        m.setattr(lake_mod, "REVISAO_DO_CONVERSOR", {})
+        assert converter.convert(tmp_path / "raw", tmp_path / "lake").converted == 1
+    assert converter.convert(tmp_path / "raw", tmp_path / "lake").converted == 1
+    assert converter.convert(tmp_path / "raw", tmp_path / "lake").skipped == 1
+
+
 def test_repair_csv_quotes_line() -> None:
     from comex_fetcher.lake import _repair_quotes_line as fix
 

@@ -80,7 +80,7 @@ Um conjunto de tabelas de referência que o MDIC publica ao lado dos dados de co
 | `via` | Via (modal) de transporte | 17 |
 | `urf` | Unidade da Receita Federal (embarque/despacho) | 281 |
 | `isic_cuci` | ISIC seção × CUCI grupo. usada na apresentação coletiva da balança | 13.746 |
-| `ncm` | NCM e a correlação com as demais classificações | 13.753 |
+| `ncm` | NCM e a correlação com as demais classificações | 13.748 |
 | `grupo` | Grupo de produtos. classificação própria da SECEX | 169 |
 | `nbm` | NBM. 1989 a 1996 | 13.628 |
 | `nbm_ncm` | Conversão NBM para NCM | 13.628 |
@@ -219,7 +219,8 @@ Um conjunto de tabelas de referência que o MDIC publica ao lado dos dados de co
 - **Lake gerado até a versão 2.5.2.** O DuckDB deduzia o dialeto dos CSV e errava em `sh` (aspas literais em 105.906 células e textos com `;`, como `Lives animals; Animal products`, divididos: 4.918 das 6.620 linhas ganhavam valores em colunas espúrias `column16` a `column36`). Também deixava `""` literal nas tabelas `cgce`, `ppe` e `ppi` e apagava o apóstrofo dos nomes em `uf_mun` (`LAGOA D'ANTA` virava `LAGOA DANTA`). O conversor atual fixa o dialeto: `sh` tem as 16 colunas do cabeçalho e 6.620 linhas, sem aspas literais. Se o lake foi gerado antes, reconverta (veja o `CHANGELOG.md`). Linhas da fonte com aspa solta no meio do texto (três em `sh`, por exemplo `oriented strand board" (OSB)`) são reparadas: o texto é preservado, mas a aspa solta pode sair mantida ou descartada. As aspas que restam em `nbm`, `ncm`, `cuci` e outras fazem parte do texto da fonte.
 - **Códigos são texto nos CSV e nas abas.** `codigo_pais_iso_numerico` (`004`), `codigo_cgce_n1` a `codigo_cgce_n3`, `codigo_cuci_sub`, `codigo_siit`, `codigo_bloco_economico` e `codigo_municipio_ibge` têm o mesmo tipo (texto) nos dois caminhos. Até a versão 2.5.2 as abas do XLSX os tinham como inteiro (`4`), sem os zeros à esquerda. A coluna `numero_aba` da aba `indice` é a única inteira.
 - **Códigos de comércio são texto.** `codigo_ncm` (8 dígitos), `codigo_pais` (3), `codigo_urf` (7), `codigo_via` (2) e `codigo_sh4` (4) mantêm os zeros à esquerda nos CSV e no dataset `ncm-vigente`.
-- **Duas tabelas de NCM.** `ncm` (CSV, 13.753 NCM com as classificações) e a aba `tabelas-auxiliares__1` (13.741 linhas) diferem, e `ncm-vigente` (outro dataset) tem 10.516 NCM de 8 dígitos vigentes em 2026-11-05. NCM antigas dos dados de 1997 em diante existem em `ncm` (todas as NCM das amostras de exportação e importação foram encontradas), mas não necessariamente em `ncm-vigente`.
+- **Texto com quebra de linha.** Em `ncm`, alguns nomes têm quebra de linha dentro das aspas (NCM `15132911`, `54033110` e `27075010`, por exemplo). O registro é uma linha só no lake, com a quebra dentro do texto. Até a versão 3.0.1 cada continuação virava uma linha falsa, com o texto no lugar do código (7 linhas a mais na tabela de 2026-12-04).
+- **Duas tabelas de NCM.** `ncm` (CSV, 13.748 NCM com as classificações) e a aba `tabelas-auxiliares__1` (13.741 linhas) diferem, e `ncm-vigente` (outro dataset) tem 10.516 NCM de 8 dígitos vigentes em 2026-11-05. NCM antigas dos dados de 1997 em diante existem em `ncm` (todas as NCM das amostras de exportação e importação foram encontradas), mas não necessariamente em `ncm-vigente`.
 - **PPI só para importação e PPE só para exportação**, segundo a fonte.
 - **CUCI com item `I`.** A primeira linha de `cuci` tem `codigo_cuci_item` `I` ("Ouro, monetário"), um código que não é numérico; cuidado ao converter para inteiro.
 - **Nomes de URF.** `nome_urf` repete o código (`0510353 - IRF ILHEUS`).

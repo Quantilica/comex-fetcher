@@ -25,9 +25,11 @@ import re
 import shutil
 import tempfile
 import zipfile
+from collections import deque
+from collections.abc import Iterator
 from contextlib import ExitStack
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, TextIO
 
 try:
     import duckdb
@@ -107,6 +109,13 @@ def contrato(dataset_id: str) -> DataContract:
     """
     return load_packaged_contract(CONTRACTS_PACKAGE, dataset_id)
 
+
+#: Revisão do que o conversor grava, por dataset: sobe quando a saída muda sem o bruto
+#: nem o contrato mudarem. O que foi gravado com revisão menor (ausente vale 0) é
+#: reconvertido no build seguinte, sem ``--force``. Dataset fora do mapa não muda.
+#:
+#: 1: registro de CSV com quebra de linha no texto é uma linha só (tabela ``ncm``).
+REVISAO_DO_CONVERSOR: dict[str, int] = {"auxiliary-tables": 1}
 
 #: dialeto fixo dos CSV do Comex: campos entre aspas duplas, aspa dentro do texto
 #: escrita ``""``. Sem isso o DuckDB deduz o dialeto e, em arquivos com ``;`` ou
@@ -226,8 +235,20 @@ def resolve_year(path: Path) -> int | None:
     return None
 
 
+#: Linhas físicas que um registro com quebra de linha no texto pode ocupar.
+_MAX_LINHAS_DO_REGISTRO = 10
+
+
 def _repair_quotes_line(line: str, sep: str = ";") -> str:
-    """Corrige as aspas de **uma** linha de CSV, sem alterar o número de campos.
+    """O registro com as aspas corrigidas (ver :func:`_read_record`)."""
+    return _read_record(line, sep)[0]
+
+
+def _read_record(line: str, sep: str = ";") -> tuple[str, int, bool]:
+    """Corrige as aspas de **um** registro de CSV, sem alterar o número de campos.
+
+    Devolve o registro, quantos campos ele tem e se o último ficou aberto (foi
+    fechado aqui).
 
     Critério: um campo é entre aspas só se começa com ``"``; dentro dele, ``""`` é
     aspa escapada e um ``"`` só fecha o campo quando é seguido do separador ou do
@@ -235,6 +256,7 @@ def _repair_quotes_line(line: str, sep: str = ";") -> str:
     da linha sem fechar é fechado. Campo sem aspas no início fica como está.
     """
     out: list[str] = []
+    fields, still_open = 1, False
     i, n = 0, len(line)
     while i <= n:
         if i < n and line[i] == '"':
@@ -243,6 +265,7 @@ def _repair_quotes_line(line: str, sep: str = ";") -> str:
             while True:
                 if i >= n:  # campo aberto até o fim da linha: fecha
                     out.append('"')
+                    still_open = True
                     break
                 ch = line[i]
                 if ch == '"':
@@ -266,32 +289,91 @@ def _repair_quotes_line(line: str, sep: str = ";") -> str:
             i = j
         if i < n and line[i] == sep:
             out.append(sep)
+            fields += 1
             i += 1
             if i == n:  # separador final: campo vazio
                 break
             continue
         break
-    return "".join(out)
+    return "".join(out), fields, still_open
 
 
-def repair_csv_quotes(src: Path, dst: Path, *, encoding: str = "latin-1") -> int:
-    """Copia ``src`` para ``dst`` com as aspas de cada linha reparadas.
+def _physical_lines(reader: TextIO) -> Iterator[str]:
+    """Linhas terminadas em ``\n``; um ``\r`` a mais fica no fim da linha."""
+    partial = ""
+    for piece in reader:
+        partial += piece
+        if partial.endswith("\n"):
+            yield partial
+            partial = ""
+    if partial:
+        yield partial
 
-    Uma linha física continua sendo um registro (nenhuma linha é descartada ou
-    unida). Devolve quantas linhas foram alteradas.
+
+def _join_open_record(first: str, following: list[str], width: int) -> int:
+    """Quantas linhas de ``following`` continuam o registro aberto em ``first``.
+
+    O texto de um campo pode ter quebra de linha. As linhas seguintes só são unidas
+    se, com elas, as aspas fecham e o registro tem exatamente ``width`` campos; uma
+    aspa que nunca fecha engoliria registros inteiros e passaria dessa largura. Zero
+    quando não há continuação.
     """
-    changed = 0
+    record = first
+    for count, line in enumerate(following, 1):
+        record += line
+        _, fields, still_open = _read_record(record.rstrip("\r\n"))
+        if fields > width:
+            return 0
+        if not still_open:
+            return count if fields == width else 0
+    return 0
+
+
+def repair_csv_quotes(
+    src: Path, dst: Path, *, encoding: str = "latin-1"
+) -> tuple[int, int]:
+    """Copia ``src`` para ``dst`` com as aspas de cada registro reparadas.
+
+    Nenhuma linha é descartada. Uma linha física é um registro, salvo quando o texto
+    de um campo continua nas linhas seguintes (:func:`_join_open_record`): aí o
+    registro é um só e a quebra de linha fica dentro do texto. Devolve quantos
+    registros foram alterados e quantas linhas de continuação foram unidas.
+    """
+    changed = joined = 0
     with (
         open(src, encoding=encoding, newline="") as reader,
         open(dst, "w", encoding=encoding, newline="") as writer,
     ):
-        for raw in reader:
+        # ``newline=""`` também quebra em ``\r`` sozinho; aqui só ``\n`` separa linhas
+        lines = _physical_lines(reader)
+        pending: deque[str] = deque()
+        width: int | None = None
+        while True:
+            raw = pending.popleft() if pending else next(lines, None)
+            if raw is None:
+                break
             body = raw.rstrip("\r\n")
-            fixed = _repair_quotes_line(body) if '"' in body else body
+            fixed, fields, still_open = (
+                _read_record(body) if '"' in body else (body, 0, False)
+            )
+            if width is None:
+                width = fields or body.count(";") + 1
+            elif still_open:
+                while len(pending) < _MAX_LINHAS_DO_REGISTRO - 1:
+                    following = next(lines, None)
+                    if following is None:
+                        break
+                    pending.append(following)
+                count = _join_open_record(raw, list(pending), width)
+                for _ in range(count):
+                    raw += pending.popleft()
+                joined += count
+                body = raw.rstrip("\r\n")
+                fixed = _repair_quotes_line(body)
             if fixed != body:
                 changed += 1
             writer.write(fixed + raw[len(body) :])
-    return changed
+    return changed, joined
 
 
 def _is_csv_error(exc: BaseException) -> bool:
@@ -374,13 +456,19 @@ def _write_csv(
             raise
         first = _first_line(exc)
     fixed = scratch_dir / f"reparado-{src.name}"
-    changed = repair_csv_quotes(src, fixed, encoding=kwargs.get("encoding", "latin-1"))
+    changed, joined = repair_csv_quotes(
+        src, fixed, encoding=kwargs.get("encoding", "latin-1")
+    )
     logger.warning(
-        "comex: %s: %s; reescrito com aspas reparadas em %d linha(s)",
+        "comex: %s: %s; reescrito com aspas reparadas em %d registro(s), "
+        "%d linha(s) de continuação unida(s)",
         src.name,
         first,
         changed,
+        joined,
     )
+    if joined:  # quebra de linha no texto: o DuckDB só lê certo com uma thread
+        kwargs["parallel"] = False
     kwargs.setdefault("src_origin", src)
     return writer.write_duckdb(fixed, **kwargs)
 
@@ -570,6 +658,10 @@ class LakeConverter:
                             schema_version=SCHEMA_VERSION,
                         ),
                         force=force,
+                        converter_revision=REVISAO_DO_CONVERSOR.get(dataset_id),
+                        if_converter_older=(
+                            True if dataset_id in REVISAO_DO_CONVERSOR else None
+                        ),
                     )
                 writer = writers[writer_key]
                 if sessao_dataset != dataset_id:

@@ -5,6 +5,16 @@ Todas as mudanças notáveis deste projeto serão documentadas neste arquivo.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
+## [Não lançado]
+
+### Corrigido
+
+- **Tabela `ncm` com linhas falsas.** Um nome com quebra de linha dentro das aspas virava duas ou três linhas no lake, com pedaços de texto na coluna do código (7 linhas a mais em `ncm@20261204.csv`: 13.755 em vez de 13.748). O conserto de aspas agora une a continuação ao registro quando, com ela, as aspas fecham e o número de campos é o do cabeçalho; uma aspa que nunca fecha continua sem engolir as linhas seguintes.
+
+### Alterado
+
+- `auxiliary-tables` passa a declarar revisão do conversor (1): a próxima conversão refaz essas tabelas, sem `--force`. Os outros datasets não são reconvertidos.
+
 ## [3.0.1] - 2027-01-01
 
 ### Alterado
